@@ -5,7 +5,7 @@
   "sourceUrl": "https://ottreleasemovies.com/",
   "sortOrder": "source_ott_release_date_desc",
   "datePolicy": "earliest_reported_telugu_ott_date",
-  "coverageWindowStart": "2025-12-04",
+  "coverageWindowStart": "2025-12-05",
   "coverageHistoryDays": 365,
   "sourceUrls": [
     "https://ottreleasemovies.com/",
@@ -19,7 +19,7 @@
       "name": "OTTReleaseMovies",
       "url": "https://ottreleasemovies.com/",
       "state": "ok",
-      "checkedAt": "2026-12-04T08:06:02.791Z",
+      "checkedAt": "2026-12-04T21:05:32.066Z",
       "rowCount": 283,
       "rawRowCount": 284,
       "pagesFetched": 1,
@@ -32,7 +32,7 @@
       "name": "Trendraja",
       "url": "https://trendraja.in/telugu-movie-ott-release-dates-2021/",
       "state": "ok",
-      "checkedAt": "2026-12-04T08:06:02.791Z",
+      "checkedAt": "2026-12-04T21:05:32.066Z",
       "rowCount": 253,
       "rawRowCount": 1175,
       "pagesFetched": 1,
@@ -45,20 +45,20 @@
       "name": "Sacnilk",
       "url": "https://www.sacnilk.com/ott-movie-releases",
       "state": "ok",
-      "checkedAt": "2026-12-04T08:06:02.791Z",
-      "rowCount": 369,
+      "checkedAt": "2026-12-04T21:05:32.066Z",
+      "rowCount": 381,
       "rawRowCount": 420,
       "pagesFetched": 21,
-      "pagesAvailable": 26,
+      "pagesAvailable": 27,
       "errors": [],
-      "movieCount": 69
+      "movieCount": 74
     },
     {
       "key": "123telugu",
       "name": "123telugu",
       "url": "https://www.123telugu.com/mnews/latest-telugu-movie-theatrical-and-ott-release-dates-list.html",
       "state": "ok",
-      "checkedAt": "2026-12-04T08:06:02.791Z",
+      "checkedAt": "2026-12-04T21:05:32.066Z",
       "rowCount": 68,
       "rawRowCount": 13,
       "pagesFetched": 1,
@@ -76,19 +76,19 @@
       "movieCount": 0
     }
   ],
-  "acceptedListingCount": 193,
-  "duplicatesMerged": 57,
+  "acceptedListingCount": 198,
+  "duplicatesMerged": 61,
   "releaseDateConflictCount": 3,
-  "verifiedMovieCount": 136,
-  "checkedAt": "2026-12-04T08:06:02.791Z",
+  "verifiedMovieCount": 137,
+  "checkedAt": "2026-12-04T21:05:32.066Z",
   "stale": false,
-  "sourceRowCount": 973,
-  "candidateCount": 596,
+  "sourceRowCount": 985,
+  "candidateCount": 607,
   "platformCounts": {
+    "Prime Video": 32,
     "JioHotstar": 16,
     "Netflix": 39,
-    "SonyLIV": 11,
-    "Prime Video": 30,
+    "SonyLIV": 12,
     "Aha": 7,
     "ETV Win": 4,
     "ZEE5": 15,
@@ -101,19 +101,19 @@
   "exclusions": {
     "upcoming": 15,
     "not_a_movie": 85,
-    "telugu_audio_not_listed": 211,
+    "telugu_audio_not_listed": 212,
     "tentative_or_subtitles_only": 2,
-    "original_telugu": 241,
+    "original_telugu": 243,
     "non_indian_language": 15,
     "missing_ott_date": 3,
     "no_matching_movie_id": 73,
     "ambiguous_movie_match": 57,
-    "indian_origin_unconfirmed": 5,
-    "original_language_unconfirmed": 12,
+    "indian_origin_unconfirmed": 6,
+    "original_language_unconfirmed": 13,
+    "title_mismatch": 6,
     "cast_mismatch": 5,
-    "non_indian_film": 47,
+    "non_indian_film": 48,
     "country_conflict": 3,
-    "title_mismatch": 5,
     "identity_conflict": 1
   },
   "limits": [
@@ -127,11 +127,24 @@
   ],
   "refreshWarnings": [],
   "lastError": null,
-  "durationSeconds": 56.903,
+  "durationSeconds": 38.91,
   "examples": [
     {
+      "id": "tt43681681",
+      "name": "Enemy Of The Smuggler",
+      "year": "2026",
+      "ottReleaseDate": "2026-12-04",
+      "platforms": [
+        "Prime Video"
+      ],
+      "originalLanguage": [
+        "Tamil"
+      ],
+      "originalLanguageEvidence": "TMDB public original-language field"
+    },
+    {
       "id": "tt32909364",
-      "name": "Mookuthi Amman 2 : Mahashakti",
+      "name": "Mookuthi Amman 2",
       "year": "2026",
       "ottReleaseDate": "2026-12-04",
       "platforms": [
@@ -146,9 +159,10 @@
       "id": "tt39390582",
       "name": "Hanuman Ansh",
       "year": "2026",
-      "ottReleaseDate": "2026-11-29",
+      "ottReleaseDate": "2026-11-27",
       "platforms": [
-        "Netflix"
+        "Netflix",
+        "SonyLIV"
       ],
       "originalLanguage": [
         "Hindi"
@@ -269,19 +283,6 @@
       ],
       "originalLanguage": [
         "Malayalam"
-      ],
-      "originalLanguageEvidence": "TMDB public original-language field"
-    },
-    {
-      "id": "tt39239754",
-      "name": "Sigma",
-      "year": "2026",
-      "ottReleaseDate": "2026-10-30",
-      "platforms": [
-        "Netflix"
-      ],
-      "originalLanguage": [
-        "Tamil"
       ],
       "originalLanguageEvidence": "TMDB public original-language field"
     }
