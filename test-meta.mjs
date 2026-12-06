@@ -59,3 +59,12 @@ test('local metadata routes are type-scoped and do not fetch unknown titles',asy
  assert.equal((await request('/meta/series/tt99999.json')).status,404);
  assert.equal((await request('/stream/movie/tt12345.json')).status,404);
 });
+
+
+test('confirmed Scene details stay publishable even when the metadata provider returns a wrong match',async()=>{
+ const item={id:'tt38192494',type:'movie',name:'Scene',canonicalName:'Scene',releaseInfo:'2026',ottReleaseDate:'2026-12-04',genres:['Tamil']};
+ const result=await refreshTitleMetadata([item],{},{now:Date.parse('2026-12-05T20:00:00Z'),fetcher:async()=>Response.json({meta:{id:item.id,type:'movie',name:'Scene',releaseInfo:'2026',cast:['Wrong Name']}})});
+ const details=result.entries['movie/'+item.id].meta;
+ assert.deepEqual(details.cast,['Suriya','Nazriya Nazim','Naslen']);
+ assert.equal(details.country,'India');
+});

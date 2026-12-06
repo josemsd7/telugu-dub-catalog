@@ -18,7 +18,7 @@ export async function enrichProviderRows(rows,previous={},options={}) {
     try{
       const u=new URL(url);
       if(u.origin!=='https://www.netflix.com'||!/^\/in\/title\/\d+$/.test(u.pathname)||u.search||u.hash)throw Error('Unsupported public title URL');
-      if(cache[url]?.type===type&&(type!=='TVSeries'||cache[url].schemaVersion===2)&&now-Date.parse(cache[url].checkedAt)<7*86400000)return;
+      if(cache[url]?.type===type&&(type==='TVSeries'?cache[url].schemaVersion>=2:cache[url].schemaVersion>=3)&&now-Date.parse(cache[url].checkedAt)<7*86400000)return;
       const response=await fetcher(url,{headers:{Accept:'text/html','User-Agent':'TeluguDubCatalog/0.7 (public factual metadata)'},signal:AbortSignal.timeout(20000)});
       if(!response.ok)throw Error('HTTP '+response.status);
       cache[url]={...parseProviderFacts(await response.text(),url,type),checkedAt};
@@ -33,6 +33,7 @@ export async function enrichProviderRows(rows,previous={},options={}) {
     const mainTitle=facts.title.split(':')[0].trim();
     if(score(row.title,facts.title)===0&&(!facts.title.includes(':')||score(row.title,mainTitle)!==100))return row;
     return {...row,castText:[row.castText,...facts.cast].filter(Boolean).join(', '),castEvidenceUrl:facts.sourceUrl,
-      providerOriginalLanguages:facts.originalLanguages||[],providerAudioLanguages:facts.audioLanguages||[],providerLanguageSourceUrl:facts.sourceUrl};
+      providerCast:facts.cast,providerCountries:facts.countries||[],providerOriginalLanguages:facts.originalLanguages||[],providerAudioLanguages:facts.audioLanguages||[],providerLanguageSourceUrl:facts.sourceUrl};
   }),cache:Object.fromEntries(Object.entries(cache).filter(([url])=>urls.includes(url))),warnings};
 }
+

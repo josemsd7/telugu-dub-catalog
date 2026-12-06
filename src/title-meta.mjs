@@ -1,3 +1,4 @@
+import {confirmedMetadataForItem} from './confirmed-films.mjs';
 const safeUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:undefined;}catch{return undefined;}};
 
 export function metadataResources(items) {
@@ -35,9 +36,14 @@ export function titleMeta(item,raw) {
 }
 
 export async function fetchTitleMeta(item,fetcher=fetch) {
+  const fallback=item.type==='movie'?confirmedMetadataForItem(item):null;
+  try {
   const response=await fetcher(`https://v3-cinemeta.strem.io/meta/${item.type}/${item.id}.json`,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(25000)});
   if(!response.ok)throw Error('Title metadata HTTP '+response.status);
   const raw=(await response.json()).meta;
   titleMeta(item,raw); // Validate identity and series episodes before caching.
+  if(fallback&&(!raw.cast?.some(name=>fallback.cast.includes(name))||String(raw.releaseInfo||raw.year||'').slice(0,4)!==fallback.releaseInfo))return fallback;
   return raw;
+  }catch(error){if(fallback)return fallback;throw error;}
 }
+
