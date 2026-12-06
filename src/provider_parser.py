@@ -71,6 +71,10 @@ if __name__=='__main__':
             match=re.fullmatch(r'([A-Za-z ]+)\s+\[Original\]',label)
             if match:original.append(match[1].strip());audio.append(match[1].strip())
             elif re.fullmatch(r'[A-Za-z ]+',label):audio.append(label)
+    countries=item.get('countryOfOrigin',[])
+    countries=countries if isinstance(countries,list) else [countries]
+    countries=[v['name'].strip().lower() for v in countries if isinstance(v,dict) and v.get('@type')=='Country' and isinstance(v.get('name'),str)]
     print(json.dumps({'title':item['name'][:300],'cast':cast,'type':expected,'sourceUrl':url,
                      'audioLanguages':list(dict.fromkeys(audio)),
-                     'originalLanguages':list(dict.fromkeys(original)),'schemaVersion':2}))
+                     'originalLanguages':list(dict.fromkeys(original)),'countries':countries,'schemaVersion':3}))
+

@@ -278,3 +278,50 @@ test('verified corrections cannot override contradictory language, year or cast 
     assert.equal(assessFilm(officialRow,{...knownMatch,meta:{...knownMeta,...wrong}},missing).reason,'original_language_unconfirmed');
   }
 });
+
+
+test('Scene uses the independently verified IMDb ID even if Cinemeta only has a wrong namesake',async()=>{
+  const now=Date.parse('2026-12-05T20:47:35Z'),checkedAt=new Date(now).toISOString();
+  const right='tt38192494',wrong='tt50743558',providerUrl='https://www.netflix.com/in/title/82685003';
+  const source={rows:[{...row,title:'Scene (Telugu)',ottReleaseDate:'2026-12-04',castText:'Suriya, Nazriya Nazim, Naslen',languageText:'Telugu'},{...row,title:'Scene',ottReleaseDate:'2026-12-04',castText:'',languageText:'Tamil to Telugu',providerUrl}]};
+  const previous={sourceSearchCache:{scene:{hits:[{id:wrong,name:'Scene',year:'2026'}],checkedAt}},sourceProviderFactsCache:{[providerUrl]:{title:'Scene',type:'Movie',sourceUrl:providerUrl,cast:['Suriya','Nazriya Nazim','Naslen'],audioLanguages:['Tamil','Telugu'],originalLanguages:['Tamil'],schemaVersion:3,checkedAt}}};
+  const fetcher=async url=>{
+    if(url.includes('wikidata'))return Response.json({results:{bindings:[]}});
+    if(url.includes('/meta/'))return Response.json({meta:{id:right,name:'Scene',type:'movie',releaseInfo:'2026',cast:[],director:['Unrelated Person']}});
+    throw Error('Unexpected request '+url);
+  };
+  const result=await refresh(previous,{source,fetcher,now});
+  assert.deepEqual(result.movies.map(m=>m.id),[right]);
+  assert.equal(result.movies[0].ottReleaseDate,'2026-12-04');
+  assert.deepEqual(result.movies[0].originalLanguageIds,['Q5885']);
+  assert.equal(result.acceptedListingCount,2);
+  assert.equal(result.movies[0].links.some(l=>l.url==='https://www.imdb.com/title/'+right+'/'),true);
+  const next=await refresh(result,{source,fetcher,now:now+1000});
+  assert.deepEqual(next.movies.map(m=>m.id),[right]);
+});
+
+test('future same-title films are verified using exact provider cast, country and original audio',async()=>{
+  const providerUrl='https://www.netflix.com/in/title/12345678',right='tt12340001',wrong='tt12340002';
+  const target={...meta,id:right,name:'New Namesake',year:'2026',countries:[],cast:['Actor One','Actor Two'],tmdbId:null,checkedAt:stamp};
+  const other={...target,id:wrong,countries:['india'],cast:['Different Actor'],tmdbId:null};
+  const source={rows:[{...row,title:'New Namesake',languageText:'Telugu',castText:'',providerUrl},{...row,title:'New Namesake (Telugu)',languageText:'Telugu',castText:'',sourceName:'Sacnilk'}]};
+  const previous={sourceMetadataCache:{[right]:target,[wrong]:other},sourceSearchCache:{newnamesake:{hits:[other,target],checkedAt:stamp}},sourceProviderFactsCache:{[providerUrl]:{title:'New Namesake',type:'Movie',sourceUrl:providerUrl,cast:['Actor One','Actor Two'],countries:['india'],audioLanguages:['Tamil','Telugu'],originalLanguages:['Tamil'],schemaVersion:3,checkedAt:stamp}}};
+  const fetcher=async url=>{if(url.includes('wikidata'))return Response.json({results:{bindings:[]}});throw Error('Unexpected request '+url);};
+  const result=await refresh(previous,{source,fetcher,now:Date.parse(stamp)});
+  assert.deepEqual(result.movies.map(m=>m.id),[right]);assert.equal(result.acceptedListingCount,2);
+  assert.match(result.movies[0].originalLanguageEvidence,/Netflix/);
+  assert.match(result.movies[0].countryEvidence,/Netflix/);
+  assert.equal(result.movies[0].originalLanguageSourceUrl,providerUrl);
+});
+
+test('same-name films with no identity evidence are not guessed and stronger cast cannot be replaced by an eligible namesake',async()=>{
+  const a={...meta,id:'tt12340003',name:'Mystery',cast:['Actor One'],countries:['india'],tmdbId:null,checkedAt:stamp};
+  const b={...a,id:'tt12340004',cast:['Actor Two']};
+  const positive={...identity,languages:['Q5885']},telugu={...identity,languages:['Q8097']};
+  const previous={sourceMetadataCache:{[a.id]:a,[b.id]:b,[meta.id]:{...meta,checkedAt:stamp}},sourceSearchCache:{mystery:{hits:[a,b],checkedAt:stamp},mandaadi:{hits:[meta],checkedAt:stamp}},identities:{[a.id]:telugu,[b.id]:positive,[meta.id]:positive}};
+  const source={rows:[row,{...row,title:'Mystery',castText:'',languageText:'Tamil to Telugu'},{...row,title:'Mystery',castText:'Actor One',languageText:'Tamil to Telugu'}]};
+  const fetcher=async()=>{throw Error('Unexpected fetch')};
+  const result=await refresh(previous,{source,fetcher,now:Date.parse(stamp)});
+  assert.deepEqual(result.movies.map(m=>m.id),[meta.id]);assert.equal(result.counts.ambiguous_movie_match,1);assert.equal(result.counts.original_telugu,1);
+  assert.equal(result.sourceSearchCache.mystery.verified,false);
+});
