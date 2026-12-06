@@ -19,52 +19,52 @@
       "name": "OTTReleaseMovies",
       "url": "https://ottreleasemovies.com/",
       "state": "ok",
-      "checkedAt": "2026-12-05T20:47:35.354Z",
+      "checkedAt": "2026-12-06T01:12:31.890Z",
       "rowCount": 283,
       "rawRowCount": 284,
       "pagesFetched": 1,
       "pagesAvailable": 1,
       "errors": [],
-      "movieCount": 70
+      "movieCount": 71
     },
     {
       "key": "trendraja",
       "name": "Trendraja",
       "url": "https://trendraja.in/telugu-movie-ott-release-dates-2021/",
       "state": "ok",
-      "checkedAt": "2026-12-05T20:47:35.354Z",
+      "checkedAt": "2026-12-06T01:12:31.890Z",
       "rowCount": 249,
       "rawRowCount": 1175,
       "pagesFetched": 1,
       "pagesAvailable": 1,
       "errors": [],
-      "movieCount": 46
+      "movieCount": 48
     },
     {
       "key": "sacnilk",
       "name": "Sacnilk",
       "url": "https://www.sacnilk.com/ott-movie-releases",
       "state": "ok",
-      "checkedAt": "2026-12-05T20:47:35.354Z",
+      "checkedAt": "2026-12-06T01:12:31.890Z",
       "rowCount": 376,
       "rawRowCount": 420,
       "pagesFetched": 21,
       "pagesAvailable": 27,
       "errors": [],
-      "movieCount": 73
+      "movieCount": 72
     },
     {
       "key": "123telugu",
       "name": "123telugu",
       "url": "https://www.123telugu.com/mnews/latest-telugu-movie-theatrical-and-ott-release-dates-list.html",
       "state": "ok",
-      "checkedAt": "2026-12-05T20:47:35.354Z",
+      "checkedAt": "2026-12-06T01:12:31.890Z",
       "rowCount": 68,
       "rawRowCount": 13,
       "pagesFetched": 1,
       "pagesAvailable": 1,
       "errors": [],
-      "movieCount": 8
+      "movieCount": 9
     },
     {
       "key": "svteluguott",
@@ -76,11 +76,11 @@
       "movieCount": 0
     }
   ],
-  "acceptedListingCount": 197,
-  "duplicatesMerged": 61,
+  "acceptedListingCount": 200,
+  "duplicatesMerged": 65,
   "releaseDateConflictCount": 3,
-  "verifiedMovieCount": 136,
-  "checkedAt": "2026-12-05T20:47:35.354Z",
+  "verifiedMovieCount": 135,
+  "checkedAt": "2026-12-06T01:12:31.890Z",
   "stale": false,
   "sourceRowCount": 976,
   "candidateCount": 600,
@@ -88,7 +88,7 @@
     "Prime Video": 32,
     "JioHotstar": 16,
     "Netflix": 39,
-    "SonyLIV": 12,
+    "SonyLIV": 11,
     "Aha": 7,
     "ETV Win": 4,
     "ZEE5": 15,
@@ -103,32 +103,34 @@
     "not_a_movie": 83,
     "telugu_audio_not_listed": 212,
     "tentative_or_subtitles_only": 2,
-    "original_telugu": 241,
+    "original_telugu": 256,
     "non_indian_language": 15,
     "missing_ott_date": 3,
-    "no_matching_movie_id": 73,
-    "ambiguous_movie_match": 54,
-    "indian_origin_unconfirmed": 6,
+    "no_matching_movie_id": 79,
     "original_language_unconfirmed": 13,
-    "title_mismatch": 5,
-    "cast_mismatch": 5,
-    "non_indian_film": 45,
+    "cast_mismatch": 6,
+    "ambiguous_movie_match": 26,
+    "non_indian_film": 56,
     "ambiguous_identity": 3,
     "country_conflict": 3,
+    "indian_origin_unconfirmed": 3,
     "identity_conflict": 1
   },
   "limits": [
     "OTT dates and Telugu audio are reported by OTTReleaseMovies, Trendraja, Sacnilk and 123telugu; actual audio tracks and regional subscriptions are not inspected.",
     "Discovery covers a rolling 365 days of release listings. Older archive rows are not part of this latest-releases catalog. Future and tentative dates, series, Telugu originals and non-Indian films are excluded.",
     "Duplicate film IDs are merged. Sorting uses the earliest reported Telugu OTT date across accepted listings; conflicting platform dates remain visible in coverage data.",
-    "Original language uses Wikidata or the matching TMDB public movie page; an explicit publisher dubbing-direction label is the final fallback. Unknown or conflicting originals are excluded.",
-    "Film identities use Cinemeta title, cast where listed, country and year checks. Unmatched or ambiguous titles remain excluded and are reported in coverage data.",
+    "Original language uses Wikidata, the matching TMDB page, an exact cast-corroborated public platform page or an independently confirmed IMDb identity; a publisher dubbing-direction label is the final fallback. Unknown or conflicting originals are excluded.",
+    "Film identities evaluate all bounded search candidates before selection using cast, country, year and original-language checks, including exact linked platform evidence. Unmatched or ambiguous titles remain excluded, audited and retried.",
     "A failed source uses its last successful recent snapshot while other sources update. If all release sources fail, publication stops and the previous deployment is preserved.",
     "SV Telugu OTT returned HTTP 403 to automated requests during validation and is not an active source. Combined coverage is not a guarantee of every platform or every Telugu dub."
   ],
-  "refreshWarnings": [],
+  "refreshWarnings": [
+    "Original-language lookup: The operation was aborted due to timeout",
+    "TMDB 1569956: Unrecognized original language"
+  ],
   "lastError": null,
-  "durationSeconds": 33.654,
+  "durationSeconds": 77.412,
   "examples": [
     {
       "id": "tt43681681",
@@ -155,6 +157,19 @@
         "Tamil"
       ],
       "originalLanguageEvidence": "TMDB public original-language field"
+    },
+    {
+      "id": "tt38192494",
+      "name": "Scene",
+      "year": "2026",
+      "ottReleaseDate": "2026-12-04",
+      "platforms": [
+        "Netflix"
+      ],
+      "originalLanguage": [
+        "Tamil"
+      ],
+      "originalLanguageEvidence": "Wikidata original-language metadata"
     },
     {
       "id": "tt39390582",
@@ -271,19 +286,6 @@
       ],
       "originalLanguage": [
         "Tamil"
-      ],
-      "originalLanguageEvidence": "TMDB public original-language field"
-    },
-    {
-      "id": "tt34792531",
-      "name": "Avaraachan & Sons",
-      "year": "2026",
-      "ottReleaseDate": "2026-10-30",
-      "platforms": [
-        "Netflix"
-      ],
-      "originalLanguage": [
-        "Malayalam"
       ],
       "originalLanguageEvidence": "TMDB public original-language field"
     }
