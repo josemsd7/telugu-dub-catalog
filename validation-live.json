@@ -5,7 +5,7 @@
   "sourceUrl": "https://ottreleasemovies.com/",
   "sortOrder": "source_ott_release_date_desc",
   "datePolicy": "earliest_reported_telugu_ott_date",
-  "coverageWindowStart": "2025-12-11",
+  "coverageWindowStart": "2025-12-12",
   "coverageHistoryDays": 365,
   "sourceUrls": [
     "https://ottreleasemovies.com/",
@@ -19,7 +19,7 @@
       "name": "OTTReleaseMovies",
       "url": "https://ottreleasemovies.com/",
       "state": "ok",
-      "checkedAt": "2026-12-11T15:34:26.224Z",
+      "checkedAt": "2026-12-12T09:51:46.404Z",
       "rowCount": 290,
       "rawRowCount": 291,
       "pagesFetched": 1,
@@ -32,9 +32,9 @@
       "name": "Trendraja",
       "url": "https://trendraja.in/telugu-movie-ott-release-dates-2021/",
       "state": "ok",
-      "checkedAt": "2026-12-11T15:34:26.224Z",
-      "rowCount": 255,
-      "rawRowCount": 1181,
+      "checkedAt": "2026-12-12T09:51:46.404Z",
+      "rowCount": 254,
+      "rawRowCount": 1182,
       "pagesFetched": 1,
       "pagesAvailable": 1,
       "errors": [],
@@ -45,8 +45,8 @@
       "name": "Sacnilk",
       "url": "https://www.sacnilk.com/ott-movie-releases",
       "state": "ok",
-      "checkedAt": "2026-12-11T15:34:26.224Z",
-      "rowCount": 375,
+      "checkedAt": "2026-12-12T09:51:46.404Z",
+      "rowCount": 374,
       "rawRowCount": 420,
       "pagesFetched": 21,
       "pagesAvailable": 27,
@@ -58,13 +58,13 @@
       "name": "123telugu",
       "url": "https://www.123telugu.com/mnews/latest-telugu-movie-theatrical-and-ott-release-dates-list.html",
       "state": "ok",
-      "checkedAt": "2026-12-11T15:34:26.224Z",
-      "rowCount": 76,
-      "rawRowCount": 13,
+      "checkedAt": "2026-12-12T09:51:46.404Z",
+      "rowCount": 78,
+      "rawRowCount": 15,
       "pagesFetched": 1,
       "pagesAvailable": 1,
       "errors": [],
-      "movieCount": 10
+      "movieCount": 11
     },
     {
       "key": "svteluguott",
@@ -76,18 +76,18 @@
       "movieCount": 0
     }
   ],
-  "acceptedListingCount": 206,
+  "acceptedListingCount": 207,
   "duplicatesMerged": 67,
   "releaseDateConflictCount": 3,
-  "verifiedMovieCount": 139,
-  "checkedAt": "2026-12-11T15:34:26.224Z",
+  "verifiedMovieCount": 140,
+  "checkedAt": "2026-12-12T09:51:46.404Z",
   "stale": false,
   "sourceRowCount": 996,
-  "candidateCount": 616,
+  "candidateCount": 615,
   "platformCounts": {
     "SonyLIV": 13,
+    "Prime Video": 34,
     "Netflix": 40,
-    "Prime Video": 33,
     "JioHotstar": 16,
     "Aha": 7,
     "ETV Win": 4,
@@ -99,11 +99,11 @@
     "Saina Play": 1
   },
   "exclusions": {
-    "upcoming": 14,
+    "upcoming": 16,
     "not_a_movie": 83,
-    "telugu_audio_not_listed": 212,
+    "telugu_audio_not_listed": 211,
     "tentative_or_subtitles_only": 2,
-    "original_telugu": 269,
+    "original_telugu": 268,
     "non_indian_language": 15,
     "missing_ott_date": 3,
     "no_matching_movie_id": 80,
@@ -112,7 +112,7 @@
     "original_language_unconfirmed": 14,
     "cast_mismatch": 6,
     "ambiguous_identity": 3,
-    "country_conflict": 3,
+    "country_conflict": 2,
     "indian_origin_unconfirmed": 3,
     "identity_conflict": 1
   },
@@ -129,7 +129,7 @@
     "TMDB 1569956: Unrecognized original language"
   ],
   "lastError": null,
-  "durationSeconds": 52.963,
+  "durationSeconds": 70.648,
   "examples": [
     {
       "id": "tt39460608",
@@ -141,6 +141,19 @@
       ],
       "originalLanguage": [
         "Malayalam"
+      ],
+      "originalLanguageEvidence": "TMDB public original-language field"
+    },
+    {
+      "id": "tt40855841",
+      "name": "Nayyi Navelli",
+      "year": "2026",
+      "ottReleaseDate": "2026-12-11",
+      "platforms": [
+        "Prime Video"
+      ],
+      "originalLanguage": [
+        "Hindi"
       ],
       "originalLanguageEvidence": "TMDB public original-language field"
     },
@@ -274,19 +287,6 @@
         "Hindi"
       ],
       "originalLanguageEvidence": "TMDB public original-language field"
-    },
-    {
-      "id": "tt33318732",
-      "name": "Jailer 2",
-      "year": "2026",
-      "ottReleaseDate": "2026-11-12",
-      "platforms": [
-        "Prime Video"
-      ],
-      "originalLanguage": [
-        "Tamil"
-      ],
-      "originalLanguageEvidence": "Wikidata original-language metadata"
     }
   ]
 }
