@@ -5,7 +5,7 @@
   "sourceUrl": "https://ottreleasemovies.com/",
   "sortOrder": "source_ott_release_date_desc",
   "datePolicy": "earliest_reported_telugu_ott_date",
-  "coverageWindowStart": "2025-12-14",
+  "coverageWindowStart": "2025-12-15",
   "coverageHistoryDays": 365,
   "sourceUrls": [
     "https://ottreleasemovies.com/",
@@ -19,7 +19,7 @@
       "name": "OTTReleaseMovies",
       "url": "https://ottreleasemovies.com/",
       "state": "ok",
-      "checkedAt": "2026-12-14T14:42:23.609Z",
+      "checkedAt": "2026-12-15T14:17:25.962Z",
       "rowCount": 293,
       "rawRowCount": 294,
       "pagesFetched": 1,
@@ -32,7 +32,7 @@
       "name": "Trendraja",
       "url": "https://trendraja.in/telugu-movie-ott-release-dates-2021/",
       "state": "ok",
-      "checkedAt": "2026-12-14T14:42:23.609Z",
+      "checkedAt": "2026-12-15T14:17:25.962Z",
       "rowCount": 253,
       "rawRowCount": 1183,
       "pagesFetched": 1,
@@ -45,22 +45,22 @@
       "name": "Sacnilk",
       "url": "https://www.sacnilk.com/ott-movie-releases",
       "state": "ok",
-      "checkedAt": "2026-12-14T14:42:23.609Z",
-      "rowCount": 369,
+      "checkedAt": "2026-12-15T14:17:25.962Z",
+      "rowCount": 386,
       "rawRowCount": 420,
       "pagesFetched": 21,
       "pagesAvailable": 27,
       "errors": [],
-      "movieCount": 71
+      "movieCount": 73
     },
     {
       "key": "123telugu",
       "name": "123telugu",
       "url": "https://www.123telugu.com/mnews/latest-telugu-movie-theatrical-and-ott-release-dates-list.html",
       "state": "ok",
-      "checkedAt": "2026-12-14T14:42:23.609Z",
-      "rowCount": 80,
-      "rawRowCount": 17,
+      "checkedAt": "2026-12-15T14:17:25.962Z",
+      "rowCount": 84,
+      "rawRowCount": 21,
       "pagesFetched": 1,
       "pagesAvailable": 1,
       "errors": [],
@@ -76,40 +76,40 @@
       "movieCount": 0
     }
   ],
-  "acceptedListingCount": 204,
-  "duplicatesMerged": 67,
+  "acceptedListingCount": 206,
+  "duplicatesMerged": 69,
   "releaseDateConflictCount": 3,
   "verifiedMovieCount": 137,
-  "checkedAt": "2026-12-14T14:42:23.609Z",
+  "checkedAt": "2026-12-15T14:17:25.962Z",
   "stale": false,
-  "sourceRowCount": 995,
-  "candidateCount": 610,
+  "sourceRowCount": 1016,
+  "candidateCount": 620,
   "platformCounts": {
     "SonyLIV": 13,
-    "Prime Video": 34,
+    "Manorama Max": 5,
+    "Prime Video": 33,
     "Netflix": 39,
     "JioHotstar": 16,
     "Aha": 7,
     "ETV Win": 4,
     "ZEE5": 15,
-    "Manorama Max": 4,
     "Lionsgate Play": 1,
     "Sun NXT": 8,
     "JioCinema": 1,
     "Saina Play": 1
   },
   "exclusions": {
-    "upcoming": 21,
+    "upcoming": 24,
     "not_a_movie": 82,
-    "telugu_audio_not_listed": 210,
+    "telugu_audio_not_listed": 217,
     "tentative_or_subtitles_only": 2,
-    "original_telugu": 268,
+    "original_telugu": 271,
     "non_indian_language": 15,
     "missing_ott_date": 3,
-    "no_matching_movie_id": 78,
-    "ambiguous_movie_match": 25,
+    "no_matching_movie_id": 80,
+    "ambiguous_movie_match": 27,
+    "original_language_unconfirmed": 16,
     "non_indian_film": 58,
-    "original_language_unconfirmed": 14,
     "cast_mismatch": 6,
     "ambiguous_identity": 3,
     "country_conflict": 2,
@@ -126,10 +126,12 @@
     "SV Telugu OTT returned HTTP 403 to automated requests during validation and is not an active source. Combined coverage is not a guarantee of every platform or every Telugu dub."
   ],
   "refreshWarnings": [
+    "tt15781930: Invalid film identity response",
+    "Original-language lookup: Metadata HTTP 429",
     "TMDB 1569956: Unrecognized original language"
   ],
   "lastError": null,
-  "durationSeconds": 59.001,
+  "durationSeconds": 47.341,
   "examples": [
     {
       "id": "tt39460608",
@@ -143,6 +145,19 @@
         "Malayalam"
       ],
       "originalLanguageEvidence": "TMDB public original-language field"
+    },
+    {
+      "id": "tt43625955",
+      "name": "L&O - Law and Order",
+      "year": "2026",
+      "ottReleaseDate": "2026-12-11",
+      "platforms": [
+        "Manorama Max"
+      ],
+      "originalLanguage": [
+        "Malayalam"
+      ],
+      "originalLanguageEvidence": "Wikidata original-language metadata"
     },
     {
       "id": "tt40855841",
@@ -171,21 +186,8 @@
       "originalLanguageEvidence": "Wikidata original-language metadata"
     },
     {
-      "id": "tt43681681",
-      "name": "Enemy Of The Smuggler",
-      "year": "2026",
-      "ottReleaseDate": "2026-12-04",
-      "platforms": [
-        "Prime Video"
-      ],
-      "originalLanguage": [
-        "Tamil"
-      ],
-      "originalLanguageEvidence": "Wikidata original-language metadata"
-    },
-    {
       "id": "tt32909364",
-      "name": "Mookuthi Amman 2",
+      "name": "Mookuthi Amman 2 : Mahashakti",
       "year": "2026",
       "ottReleaseDate": "2026-12-04",
       "platforms": [
