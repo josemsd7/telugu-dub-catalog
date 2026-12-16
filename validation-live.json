@@ -5,7 +5,7 @@
   "sourceUrl": "https://ottreleasemovies.com/",
   "sortOrder": "source_ott_release_date_desc",
   "datePolicy": "earliest_reported_telugu_ott_date",
-  "coverageWindowStart": "2025-12-15",
+  "coverageWindowStart": "2025-12-16",
   "coverageHistoryDays": 365,
   "sourceUrls": [
     "https://ottreleasemovies.com/",
@@ -19,25 +19,22 @@
       "name": "OTTReleaseMovies",
       "url": "https://ottreleasemovies.com/",
       "state": "ok",
-      "checkedAt": "2026-12-15T14:17:25.962Z",
+      "checkedAt": "2026-12-16T08:45:37.443Z",
       "rowCount": 293,
       "rawRowCount": 294,
       "pagesFetched": 1,
       "pagesAvailable": 1,
       "errors": [],
-      "movieCount": 74
+      "movieCount": 73
     },
     {
       "key": "trendraja",
       "name": "Trendraja",
       "url": "https://trendraja.in/telugu-movie-ott-release-dates-2021/",
-      "state": "ok",
+      "state": "cached",
       "checkedAt": "2026-12-15T14:17:25.962Z",
       "rowCount": 253,
-      "rawRowCount": 1183,
-      "pagesFetched": 1,
-      "pagesAvailable": 1,
-      "errors": [],
+      "error": "fetch failed",
       "movieCount": 48
     },
     {
@@ -45,7 +42,7 @@
       "name": "Sacnilk",
       "url": "https://www.sacnilk.com/ott-movie-releases",
       "state": "ok",
-      "checkedAt": "2026-12-15T14:17:25.962Z",
+      "checkedAt": "2026-12-16T08:45:37.443Z",
       "rowCount": 386,
       "rawRowCount": 420,
       "pagesFetched": 21,
@@ -58,9 +55,9 @@
       "name": "123telugu",
       "url": "https://www.123telugu.com/mnews/latest-telugu-movie-theatrical-and-ott-release-dates-list.html",
       "state": "ok",
-      "checkedAt": "2026-12-15T14:17:25.962Z",
-      "rowCount": 84,
-      "rawRowCount": 21,
+      "checkedAt": "2026-12-16T08:45:37.443Z",
+      "rowCount": 85,
+      "rawRowCount": 22,
       "pagesFetched": 1,
       "pagesAvailable": 1,
       "errors": [],
@@ -76,18 +73,18 @@
       "movieCount": 0
     }
   ],
-  "acceptedListingCount": 206,
+  "acceptedListingCount": 205,
   "duplicatesMerged": 69,
   "releaseDateConflictCount": 3,
-  "verifiedMovieCount": 137,
-  "checkedAt": "2026-12-15T14:17:25.962Z",
+  "verifiedMovieCount": 136,
+  "checkedAt": "2026-12-16T08:45:37.443Z",
   "stale": false,
-  "sourceRowCount": 1016,
+  "sourceRowCount": 1017,
   "candidateCount": 620,
   "platformCounts": {
     "SonyLIV": 13,
     "Manorama Max": 5,
-    "Prime Video": 33,
+    "Prime Video": 32,
     "Netflix": 39,
     "JioHotstar": 16,
     "Aha": 7,
@@ -99,14 +96,14 @@
     "Saina Play": 1
   },
   "exclusions": {
-    "upcoming": 24,
+    "upcoming": 25,
     "not_a_movie": 82,
     "telugu_audio_not_listed": 217,
     "tentative_or_subtitles_only": 2,
     "original_telugu": 271,
     "non_indian_language": 15,
     "missing_ott_date": 3,
-    "no_matching_movie_id": 80,
+    "no_matching_movie_id": 81,
     "ambiguous_movie_match": 27,
     "original_language_unconfirmed": 16,
     "non_indian_film": 58,
@@ -126,12 +123,10 @@
     "SV Telugu OTT returned HTTP 403 to automated requests during validation and is not an active source. Combined coverage is not a guarantee of every platform or every Telugu dub."
   ],
   "refreshWarnings": [
-    "tt15781930: Invalid film identity response",
-    "Original-language lookup: Metadata HTTP 429",
     "TMDB 1569956: Unrecognized original language"
   ],
   "lastError": null,
-  "durationSeconds": 47.341,
+  "durationSeconds": 69.882,
   "examples": [
     {
       "id": "tt39460608",
