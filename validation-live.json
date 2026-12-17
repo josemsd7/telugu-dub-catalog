@@ -5,7 +5,7 @@
   "sourceUrl": "https://ottreleasemovies.com/",
   "sortOrder": "source_ott_release_date_desc",
   "datePolicy": "earliest_reported_telugu_ott_date",
-  "coverageWindowStart": "2025-12-17",
+  "coverageWindowStart": "2025-12-18",
   "coverageHistoryDays": 365,
   "sourceUrls": [
     "https://ottreleasemovies.com/",
@@ -19,7 +19,7 @@
       "name": "OTTReleaseMovies",
       "url": "https://ottreleasemovies.com/",
       "state": "ok",
-      "checkedAt": "2026-12-17T13:38:01.763Z",
+      "checkedAt": "2026-12-17T22:22:22.787Z",
       "rowCount": 293,
       "rawRowCount": 294,
       "pagesFetched": 1,
@@ -32,20 +32,20 @@
       "name": "Trendraja",
       "url": "https://trendraja.in/telugu-movie-ott-release-dates-2021/",
       "state": "ok",
-      "checkedAt": "2026-12-17T13:38:01.763Z",
+      "checkedAt": "2026-12-17T22:22:22.787Z",
       "rowCount": 252,
       "rawRowCount": 1183,
       "pagesFetched": 1,
       "pagesAvailable": 1,
       "errors": [],
-      "movieCount": 47
+      "movieCount": 48
     },
     {
       "key": "sacnilk",
       "name": "Sacnilk",
       "url": "https://www.sacnilk.com/ott-movie-releases",
       "state": "ok",
-      "checkedAt": "2026-12-17T13:38:01.763Z",
+      "checkedAt": "2026-12-17T22:22:22.787Z",
       "rowCount": 379,
       "rawRowCount": 420,
       "pagesFetched": 21,
@@ -58,13 +58,13 @@
       "name": "123telugu",
       "url": "https://www.123telugu.com/mnews/latest-telugu-movie-theatrical-and-ott-release-dates-list.html",
       "state": "ok",
-      "checkedAt": "2026-12-17T13:38:01.763Z",
+      "checkedAt": "2026-12-17T22:22:22.787Z",
       "rowCount": 86,
       "rawRowCount": 14,
       "pagesFetched": 1,
       "pagesAvailable": 1,
       "errors": [],
-      "movieCount": 10
+      "movieCount": 12
     },
     {
       "key": "svteluguott",
@@ -76,44 +76,44 @@
       "movieCount": 0
     }
   ],
-  "acceptedListingCount": 199,
+  "acceptedListingCount": 202,
   "duplicatesMerged": 65,
   "releaseDateConflictCount": 3,
-  "verifiedMovieCount": 134,
-  "checkedAt": "2026-12-17T13:38:01.763Z",
+  "verifiedMovieCount": 137,
+  "checkedAt": "2026-12-17T22:22:22.787Z",
   "stale": false,
   "sourceRowCount": 1010,
-  "candidateCount": 620,
+  "candidateCount": 630,
   "platformCounts": {
+    "Netflix": 39,
+    "ZEE5": 15,
     "JioHotstar": 17,
     "SonyLIV": 13,
     "Manorama Max": 5,
     "Prime Video": 32,
-    "Netflix": 37,
     "Aha": 7,
     "ETV Win": 4,
-    "ZEE5": 14,
     "Lionsgate Play": 1,
     "Sun NXT": 8,
     "JioCinema": 1,
     "Saina Play": 1
   },
   "exclusions": {
-    "upcoming": 17,
-    "not_a_movie": 83,
-    "telugu_audio_not_listed": 215,
+    "not_a_movie": 84,
+    "telugu_audio_not_listed": 216,
     "tentative_or_subtitles_only": 2,
-    "original_telugu": 274,
+    "original_telugu": 280,
     "non_indian_language": 15,
     "missing_ott_date": 4,
-    "no_matching_movie_id": 81,
+    "upcoming": 3,
+    "no_matching_movie_id": 83,
+    "cast_mismatch": 7,
     "ambiguous_movie_match": 28,
     "original_language_unconfirmed": 16,
-    "non_indian_film": 61,
-    "cast_mismatch": 6,
+    "non_indian_film": 62,
     "ambiguous_identity": 3,
     "country_conflict": 2,
-    "indian_origin_unconfirmed": 3,
+    "indian_origin_unconfirmed": 2,
     "identity_conflict": 1
   },
   "limits": [
@@ -129,8 +129,47 @@
     "TMDB 1569956: Unrecognized original language"
   ],
   "lastError": null,
-  "durationSeconds": 51.193,
+  "durationSeconds": 54.517,
   "examples": [
+    {
+      "id": "tt34515768",
+      "name": "O.M-Operation Mole",
+      "year": "2026",
+      "ottReleaseDate": "2026-12-18",
+      "platforms": [
+        "Netflix"
+      ],
+      "originalLanguage": [
+        "Tamil"
+      ],
+      "originalLanguageEvidence": "TMDB public original-language field"
+    },
+    {
+      "id": "tt3189256",
+      "name": "OM",
+      "year": "1995",
+      "ottReleaseDate": "2026-12-18",
+      "platforms": [
+        "Netflix"
+      ],
+      "originalLanguage": [
+        "Kannada"
+      ],
+      "originalLanguageEvidence": "Wikidata original-language metadata"
+    },
+    {
+      "id": "tt38123579",
+      "name": "Sathyavan Savithiri",
+      "year": "2026",
+      "ottReleaseDate": "2026-12-18",
+      "platforms": [
+        "ZEE5"
+      ],
+      "originalLanguage": [
+        "Tamil"
+      ],
+      "originalLanguageEvidence": "TMDB public original-language field"
+    },
     {
       "id": "tt27988879",
       "name": "Ramayana",
@@ -246,45 +285,6 @@
       ],
       "originalLanguage": [
         "Tamil"
-      ],
-      "originalLanguageEvidence": "TMDB public original-language field"
-    },
-    {
-      "id": "tt33381528",
-      "name": "Premada Oorali",
-      "year": "2026",
-      "ottReleaseDate": "2026-11-17",
-      "platforms": [
-        "Prime Video"
-      ],
-      "originalLanguage": [
-        "Kannada"
-      ],
-      "originalLanguageEvidence": "TMDB public original-language field"
-    },
-    {
-      "id": "tt39195686",
-      "name": "Saayavanam",
-      "year": "2025",
-      "ottReleaseDate": "2026-11-13",
-      "platforms": [
-        "Aha"
-      ],
-      "originalLanguage": [
-        "Tamil"
-      ],
-      "originalLanguageEvidence": "TMDB public original-language field"
-    },
-    {
-      "id": "tt40856286",
-      "name": "VIBE",
-      "year": "2026",
-      "ottReleaseDate": "2026-11-13",
-      "platforms": [
-        "Prime Video"
-      ],
-      "originalLanguage": [
-        "Hindi"
       ],
       "originalLanguageEvidence": "TMDB public original-language field"
     }
