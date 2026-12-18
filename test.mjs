@@ -355,9 +355,9 @@ test('OM 1995 cannot steal the verified 2026 abbreviated Netflix release, even f
   assert.deepEqual(noAlias.movies.map(m=>m.id),[right]);
   assert.equal(noAlias.counts.short_title_old_identity_unconfirmed,1);
 
-  // A genuine old film's new digital release is still accepted with a year hint.
+  // A film-year hint alone cannot verify a new Telugu release.
   const oldRelease=await refresh(previous,{source:{rows:[{...event,movieYearHint:'1995'},unrelated]},fetcher,now});
-  assert.deepEqual(new Set(oldRelease.movies.map(m=>m.id)),new Set([right,wrong]));
+  assert.deepEqual(new Set(oldRelease.movies.map(m=>m.id)),new Set([right]));
   // An explicit conflicting cast must not be overwritten by a peer.
   const conflicting=await refresh(previous,{source:{rows:[{...event,castText:'Unrelated Person'},linked]},fetcher,now});
   assert.deepEqual(conflicting.movies.map(m=>m.id),[right]);

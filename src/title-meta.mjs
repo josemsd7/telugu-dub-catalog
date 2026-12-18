@@ -1,3 +1,4 @@
+import {normalizedEpisodes} from './release-checks.mjs';
 import {confirmedMetadataForItem} from './confirmed-films.mjs';
 const safeUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:undefined;}catch{return undefined;}};
 
@@ -12,19 +13,19 @@ export function titleMeta(item,raw) {
   if(raw?.id!==item.id||raw?.type!==item.type)throw Error('Title metadata identity mismatch');
   const meta={id:item.id,type:item.type,name:item.name,poster:safeUrl(item.poster||raw.poster),posterShape:'poster',
     description:[raw.description,item.description].filter(x=>typeof x==='string'&&x.trim()).join('\n\n'),
-    releaseInfo:String(raw.releaseInfo||raw.year||item.releaseInfo||''),
+    releaseInfo:String((item.type==='movie'&&item.releaseInfo)||raw.releaseInfo||raw.year||item.releaseInfo||''),
     genres:Array.isArray(raw.genres)?raw.genres.filter(x=>typeof x==='string'):item.genres||[],
     links:item.links||[]};
   for(const key of ['background','logo']){const url=safeUrl(raw[key]);if(url)meta[key]=url;}
   for(const key of ['runtime','country','imdbRating'])if(raw[key]!=null)meta[key]=String(raw[key]);
-  if(raw.released&&Number.isFinite(Date.parse(raw.released)))meta.released=new Date(raw.released).toISOString();
+  if(raw.released&&(item.type!=='movie'||!item.releaseInfo||String(raw.released).startsWith(item.releaseInfo))&&Number.isFinite(Date.parse(raw.released)))meta.released=new Date(raw.released).toISOString();
   for(const key of ['cast','director','writer']){
     const values=Array.isArray(raw[key])?raw[key]:raw[key]?[raw[key]]:[];
     if(values.length)meta[key]=values.filter(x=>typeof x==='string');
   }
   if(item.type==='movie')meta.behaviorHints={defaultVideoId:item.id};
   if(item.type==='series'){
-    meta.videos=(raw.videos||[]).filter(v=>typeof v.id==='string'&&v.id.startsWith(item.id+':')&&Number.isInteger(v.season)&&Number.isInteger(v.episode)&&v.released&&Number.isFinite(Date.parse(v.released))).map(v=>{
+    meta.videos=normalizedEpisodes(item.id,raw.videos).map(v=>{
       const video={id:v.id,title:String(v.title||v.name||`Episode ${v.episode}`),season:v.season,episode:v.episode,released:new Date(v.released).toISOString()};
       if(typeof v.overview==='string')video.overview=v.overview;
       if(safeUrl(v.thumbnail))video.thumbnail=safeUrl(v.thumbnail);

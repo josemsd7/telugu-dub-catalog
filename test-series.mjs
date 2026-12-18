@@ -130,6 +130,16 @@ test('a linked Netflix subtitle supplies cast to distinguish Akka from older nam
  assert.deepEqual(first.series[0].conflictingOriginalLanguageIds,['Q5885']);
  const second=await refreshSeries(first,{...options,now:now+1000});
  assert.deepEqual(second.series.map(x=>x.id),[target.id]);
+ const sparse=structuredClone(previous);
+ delete sparse.metadataCache[namesakes[0].id];
+ const recovered=await refreshSeries(sparse,options);
+ assert.deepEqual(recovered.series.map(x=>x.id),[target.id]);
+ assert.ok(recovered.refreshWarnings.some(x=>x.includes(namesakes[0].id)));
+ const stale=structuredClone(first);
+ stale.metadataCache[target.id].checkedAt='2026-10-01T00:00:00Z';
+ const retained=await refreshSeries(stale,options);
+ assert.deepEqual(retained.series.map(x=>x.id),[target.id]);
+ assert.equal(retained.metadataCache[target.id].checkedAt,'2026-10-01T00:00:00Z');
  const unrelated={...previous,providerFactsCache:{[providerUrl]:{...previous.providerFactsCache[providerUrl],title:'Akka Returns: The Protectors'}}};
  await assert.rejects(refreshSeries(unrelated,options),/No verified series/);
  const match={meta:target,titleScore:100,castMatches:3};

@@ -1,3 +1,5 @@
+import {attachOfficial,OFFICIAL_SOURCES} from './official-sources.mjs';
+import {releaseCheck,correctYear,conflictingEdition} from './release-checks.mjs';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {VERSION,LANGUAGES,normalize,parallelMap,wikiQuery,wikiRecords,releaseDate,newestFirst} from './identity.mjs';
@@ -23,7 +25,7 @@ export function parseSource(html,kind='ottreleasemovies',referenceDate=indiaDate
 }
 
 export function cleanTitle(title) {
-  return String(title||'').replace(/\b(?:web\s*series|movie|film)\b/gi,' ').replace(/\([^)]*\b(?:telugu|tamil|hindi|202\d)\b[^)]*\)/gi,' ').replace(/\b(?:season\s*\d+|\d+\s*-?\s*episodes?)\b/gi,' ').replace(/\bIII\b/g,'3').replace(/\bII\b/g,'2').replace(/\s+/g,' ').trim();
+  return String(title||'').replace(/\b(?:web\s*series|movie|film)\b/gi,' ').replace(/\([^)]*\b(?:telugu|tamil|hindi|kannada|malayalam|202\d)\b[^)]*\)/gi,' ').replace(/\b(?:season\s*\d+|\d+\s*-?\s*episodes?)\b/gi,' ').replace(/\bIII\b/g,'3').replace(/\bII\b/g,'2').replace(/\s+/g,' ').trim();
 }
 const titleKey=value=>normalize(cleanTitle(value).replace(/&/g,' and ').replace(/\band\b/gi,' '));
 const phonetic=value=>titleKey(value).replace(/h/g,'').replace(/[gk]/g,'k').replace(/[td]/g,'t').replace(/[bp]/g,'p').replace(/[vw]/g,'v').replace(/(.)\1+/g,'$1');
@@ -42,6 +44,7 @@ const initialism=value=>{
 const identityTitle=row=>row.identityTitle||row.title;
 const shortName=value=>titleKey(value).length<=3||/^[A-Z]{2,6}$/.test(cleanTitle(value));
 export function titleScore(source,title) {
+  if(conflictingEdition(cleanTitle(source),cleanTitle(title)))return 0;
   if(titleVariants(source).some(x=>titleKey(x)===titleKey(title)))return 100;
   if(titleVariants(source).some(x=>phonetic(x)===phonetic(title)))return 90;
   const prefix=source.split(':')[0];
@@ -104,9 +107,11 @@ export function assessFilm(row,match,identity,facts) {
   // independent matching cast/director facts on the chosen movie ID.
   if(row.providerAliasFromPeer&&!providerVerified)return {reason:'provider_alias_identity_unconfirmed'};
   // A very short, uncorroborated listing can return an ancient namesake as
-  // its only search result. Allow genuine re-releases if year or cast supports it.
+  // its only search result. Check identity separately from the release evidence.
   if(shortName(row.title)&&meta.year&&Number(row.ottReleaseDate.slice(0,4))-Number(meta.year)>=5
     &&row.movieYearHint!==meta.year&&match.castMatches===0&&!confirmed)return {reason:'short_title_old_identity_unconfirmed'};
+  const officialLanguages=row.officialOriginals||row.providerOriginalLanguageIds||[];
+  if(officialLanguages.includes('Q8097'))return {reason:'original_telugu'};
   if(providerLanguages.includes('Q8097'))return {reason:'original_telugu'};
   const providerCountries=providerVerified?(row.providerCountries||[]):[];
   if(identity?.items.length>1)return {reason:'ambiguous_identity'};
@@ -129,7 +134,12 @@ export function assessFilm(row,match,identity,facts) {
   const languages=wikiLanguages.length?wikiLanguages:pageLanguages.length?pageLanguages:confirmedLanguages.length?confirmedLanguages:providerLanguages;
   if(hint&&languages.length&&!languages.includes(hint))return {reason:'original_language_conflict'};
   const originalLanguages=languages.length?languages:hint?[hint]:[];
+  if(officialLanguages.length&&originalLanguages.some(id=>!officialLanguages.includes(id)))return {reason:'original_language_conflict'};
   if(!originalLanguages.length)return {reason:'original_language_unconfirmed'};
+  if(meta.type==='movie'){
+    const {reason}=releaseCheck(row,meta);
+    if(reason)return {reason};
+  }
   return {reason:null,originalLanguages,originalEvidence:wikiLanguages.length?'Wikidata original-language metadata':pageLanguages.length?'TMDB public original-language field':confirmedLanguages.length?confirmed.sourceName:providerLanguages.length?'Netflix public original-audio label':'Publisher explicit dubbing-direction label',originalSourceUrl:!wikiLanguages.length?(pageLanguages.length?facts.sourceUrl:confirmed?.sourceUrl||(providerLanguages.length?row.providerLanguageSourceUrl:undefined)):undefined,countryEvidence:meta.confirmedFallback&&confirmed?confirmed.sourceName:countries.includes('india')?'Cinemeta country metadata':identity?.countries.includes('Q668')?'Wikidata country metadata':facts?.countries?.includes('india')?'TMDB public countryOfOrigin field':confirmed?.countries?.includes('india')?confirmed.sourceName:'Netflix public countryOfOrigin field',countrySourceUrl:meta.confirmedFallback&&confirmed?confirmed.sourceUrl:!countries.includes('india')&&!identity?.countries.includes('Q668')?(facts?.sourceUrl||confirmed?.sourceUrl||row.providerLanguageSourceUrl):undefined};
 }
 
@@ -145,7 +155,8 @@ function metadata(m,checkedAt) {
 
 export async function refreshFromOtt(previous={},options={}) {
   const fetcher=options.fetcher||fetch,now=options.now||Date.now(),checkedAt=new Date(now).toISOString(),today=indiaDate(now);
-  const source=options.source||await discoverSources(previous,{fetcher,now,parsePage:parseSource,onProgress:options.onProgress});
+  const base=options.source||await discoverSources(previous,{fetcher,now,parsePage:parseSource,onProgress:options.onProgress});
+  const source=attachOfficial(base,options.official,indiaDate(now-365*86400000));
   if(!Array.isArray(source.rows)||!source.rows.length)throw new Error('Release source empty; preserving last successful catalog');
   const counts={},audit=[],warnings=[];
   const record=(row,reason)=>{counts[reason]=(counts[reason]||0)+1;audit.push({title:row.title,ottReleaseDate:row.ottReleaseDate,platforms:row.platforms,sourceName:row.sourceName||'OTTReleaseMovies',sourceUrl:row.sourceUrl,reason});};
@@ -234,10 +245,10 @@ export async function refreshFromOtt(previous={},options={}) {
       let hits;
       try{hits=await search(row);}catch(error){if(!fallback)throw error;hits=[];}
       if(fallback)hits=[{id:fallback.id,name:fallback.name,year:fallback.year,poster:hits.find(x=>x.id===fallback.id)?.poster},...hits.filter(x=>x.id!==fallback.id)];
-      hits=hits.filter(x=>titleScore(identityTitle(row),x.name)>0&&(!row.movieYearHint||!x.year||x.year===row.movieYearHint)&&(!confirmed||x.id===confirmed.id)).slice(0,SEARCH_LIMIT);
+      hits=hits.filter(x=>titleScore(identityTitle(row),x.name)>0&&(!confirmed||x.id===confirmed.id)).slice(0,SEARCH_LIMIT);
       const matches=[];
       for(const hit of hits){
-        let meta=await getMeta(hit);
+        let meta=correctYear(await getMeta(hit));
         if(fallback&&hit.id===fallback.id&&(meta.type!=='movie'||!confirmedIdentity(row,meta))){
           // Independently verified exact IMDb ID, not a title-only guess.
           meta={...fallback,poster:hit.poster};
@@ -301,19 +312,21 @@ export async function refreshFromOtt(previous={},options={}) {
     acceptedListingCount++;
     const languages=assessment.originalLanguages.map(x=>LANGUAGES[x]||'Other');
     const posters=[...new Set([meta.poster,`https://images.metahub.space/poster/small/${meta.id}/img`,originalCache[meta.tmdbId]?.poster].filter(Boolean))];
-    const listing={sourceName:row.sourceName||'OTTReleaseMovies',sourceUrl:row.sourceUrl,title:row.title,ottReleaseDate:row.ottReleaseDate,platforms:row.platforms,providerUrl:row.providerUrl,dateYearInferred:row.dateYearInferred,castEvidenceUrl:row.castEvidenceUrl,providerEvidenceFromPeer:row.providerEvidenceFromPeer,identityTitle:row.identityTitle};
+    const verified=releaseCheck(row,meta);
+    const platforms=verified.platforms||row.platforms;
+    const listing={verificationUrl:verified.verificationUrl,yearSource:meta.yearSource,sourceName:row.sourceName||'OTTReleaseMovies',sourceUrl:row.sourceUrl,title:row.title,ottReleaseDate:row.ottReleaseDate,platforms,providerUrl:row.providerUrl,dateYearInferred:row.dateYearInferred,castEvidenceUrl:row.castEvidenceUrl||row.officialUrl,providerEvidenceFromPeer:row.providerEvidenceFromPeer,identityTitle:row.identityTitle};
     const old=byId.get(meta.id);
     if(old){
-      old.platforms=[...new Set([...old.platforms,...row.platforms])];
+      old.platforms=[...new Set([...old.platforms,...platforms])];
       const existingListing=old.releaseListings.find(x=>x.sourceUrl===listing.sourceUrl&&x.ottReleaseDate===listing.ottReleaseDate&&x.title===listing.title);
-      if(existingListing)existingListing.platforms=[...new Set([...existingListing.platforms,...listing.platforms])];
+      if(existingListing)existingListing.platforms=[...new Set([...existingListing.platforms,...platforms])];
       else old.releaseListings.push(listing);
       if(row.ottReleaseDate<old.ottReleaseDate)old.ottReleaseDate=row.ottReleaseDate;
       continue;
     }
     byId.set(meta.id,{id:meta.id,type:'movie',name:row.providerAliasFromPeer?meta.name:cleanTitle(row.title),canonicalName:meta.name,poster:posters[0],posterCandidates:posters,releaseInfo:meta.year||undefined,released:meta.released||undefined,genres:languages,
       description:'',releaseListings:[listing],countryEvidence:assessment.countryEvidence,countrySourceUrl:assessment.countrySourceUrl,
-      links:[{name:'OTT release source',category:'Source',url:row.sourceUrl},...(assessment.originalSourceUrl?[{name:'Original language',category:'Source',url:assessment.originalSourceUrl}]:[])],ottReleaseDate:row.ottReleaseDate,platforms:row.platforms,sourceTitle:row.title,sourceUrl:row.sourceUrl,originalLanguageIds:assessment.originalLanguages,originalLanguageEvidence:assessment.originalEvidence,originalLanguageSourceUrl:assessment.originalSourceUrl,sourceRank:row.sourceRank});
+      links:[{name:'OTT release source',category:'Source',url:row.sourceUrl},...(assessment.originalSourceUrl?[{name:'Original language',category:'Source',url:assessment.originalSourceUrl}]:[])],ottReleaseDate:row.ottReleaseDate,platforms,sourceTitle:row.title,sourceUrl:row.sourceUrl,originalLanguageIds:assessment.originalLanguages,originalLanguageEvidence:assessment.originalEvidence,originalLanguageSourceUrl:assessment.originalSourceUrl,sourceRank:row.sourceRank});
   }
   for(const movie of byId.values()){
     movie.sourceNames=[...new Set(movie.releaseListings.map(x=>x.sourceName))];
@@ -325,6 +338,7 @@ export async function refreshFromOtt(previous={},options={}) {
     const sources=[...new Map(movie.releaseListings.map(x=>[x.sourceUrl,x])).values()];
     movie.links=[...sources.map(x=>({name:x.sourceName,category:'OTT release source',url:x.sourceUrl})),...(movie.originalLanguageSourceUrl?[{name:'Original language',category:'Source',url:movie.originalLanguageSourceUrl}]:[])];
     for(const url of new Set(movie.releaseListings.map(x=>x.castEvidenceUrl).filter(Boolean)))if(!movie.links.some(x=>x.url===url))movie.links.push({name:'Platform title details',category:'Identity source',url});
+    for(const url of new Set(movie.releaseListings.flatMap(x=>[x.verificationUrl,x.yearSource]).filter(Boolean)))movie.links.push({name:'Independent release evidence',category:'Source',url});
     const correction=confirmedRelease({title:movie.name,ottReleaseDate:movie.ottReleaseDate,platforms:movie.platforms,movieYearHint:movie.releaseInfo});
     if(correction?.id===movie.id&&correction.identityUrl)movie.links.push({name:'Verified IMDb identity',category:'Identity source',url:correction.identityUrl});
     if(movie.countrySourceUrl&&!movie.links.some(x=>x.url===movie.countrySourceUrl))movie.links.push({name:'Country of origin',category:'Source',url:movie.countrySourceUrl});
@@ -334,9 +348,9 @@ export async function refreshFromOtt(previous={},options={}) {
   const keep=new Set(ids),searchKeys=new Set(eligible.map(x=>titleKey(identityTitle(x))));
   const verifiedKeys=new Set(movies.flatMap(m=>m.releaseListings.map(l=>titleKey(identityTitle(l)))));
   for(const key of searchKeys)if(searchCache[key])searchCache[key]={...searchCache[key],verified:verifiedKeys.has(key)};
-  return {version:VERSION,checkedAt,releaseTimeZone:RELEASE_TIME_ZONE,movies,candidateCount:eligible.length,sourceRowCount:source.rows.length,sourceName:SOURCE_NAME,sourceUrl:SOURCE_URL,sourceUrls:SOURCES.map(x=>x.url),sortOrder:'source_ott_release_date_desc',datePolicy:'earliest_reported_telugu_ott_date',acceptedListingCount,duplicatesMerged:acceptedListingCount-movies.length,releaseDateConflictCount:movies.filter(x=>x.releaseDateConflicts.length).length,sourceStatus:(source.statuses||[]).map(x=>({...x,movieCount:movies.filter(m=>m.sourceNames.includes(x.name)).length})),sourceSnapshots:source.snapshots||previous.sourceSnapshots||{},coverageWindowStart:source.windowStart||null,coverageHistoryDays:source.historyDays||null,counts,refreshWarnings:warnings,audit,
+  return {version:VERSION,checkedAt,releaseTimeZone:RELEASE_TIME_ZONE,movies,candidateCount:eligible.length,sourceRowCount:source.rows.length,sourceName:SOURCE_NAME,sourceUrl:SOURCE_URL,sourceUrls:[...SOURCES,...OFFICIAL_SOURCES].map(x=>x.url),sortOrder:'source_ott_release_date_desc',datePolicy:'earliest_reported_telugu_ott_date',acceptedListingCount,duplicatesMerged:acceptedListingCount-movies.length,releaseDateConflictCount:movies.filter(x=>x.releaseDateConflicts.length).length,sourceStatus:(source.statuses||[]).map(x=>({...x,movieCount:movies.filter(m=>m.sourceNames.includes(x.name)).length})),sourceSnapshots:source.snapshots||previous.sourceSnapshots||{},coverageWindowStart:source.windowStart||null,coverageHistoryDays:source.historyDays||null,counts,refreshWarnings:warnings,audit,
     sourceProviderFactsCache:providerEvidence.cache,sourceSearchCache:Object.fromEntries(Object.entries(searchCache).filter(([k])=>searchKeys.has(k))),sourceMetadataCache:Object.fromEntries(Object.entries(metaCache).filter(([id])=>keep.has(id))),identities:Object.fromEntries(Object.entries(identities).filter(([id])=>keep.has(id))),sourceOriginalLanguageCache:Object.fromEntries(Object.entries(originalCache).filter(([id])=>needFacts.has(id))),
-    limits:['OTT dates and Telugu audio are reported by OTTReleaseMovies, Trendraja, Sacnilk and 123telugu; actual audio tracks and regional subscriptions are not inspected.','Discovery covers a rolling 365 days of release listings. Older archive rows are not part of this latest-releases catalog. Future and tentative dates, series, Telugu originals and non-Indian films are excluded.','Duplicate film IDs are merged. Sorting uses the earliest reported Telugu OTT date across accepted listings; conflicting platform dates remain visible in coverage data.','Original language uses Wikidata, the matching TMDB page, an exact cast-corroborated public platform page or an independently confirmed IMDb identity; a publisher dubbing-direction label is the final fallback. Unknown or conflicting originals are excluded.','Film identities evaluate all bounded search candidates before selection using cast, country, year and original-language checks, including exact linked platform evidence. Unmatched or ambiguous titles remain excluded, audited and retried.','A failed source uses its last successful recent snapshot while other sources update. If all release sources fail, publication stops and the previous deployment is preserved.','SV Telugu OTT returned HTTP 403 to automated requests during validation and is not an active source. Combined coverage is not a guarantee of every platform or every Telugu dub.']};
+    limits:['Films over one calendar year older than the listing require independent evidence of a new Telugu OTT release on the stated platform.','Public platform pages supplement publisher data. OTT dates and Telugu audio are reported by OTTReleaseMovies, Trendraja, Sacnilk and 123telugu; actual audio tracks and regional subscriptions are not inspected.','Discovery covers a rolling 365 days of release listings. Older archive rows are not part of this latest-releases catalog. Future and tentative dates, series, Telugu originals and non-Indian films are excluded.','Duplicate film IDs are merged. Sorting uses the earliest reported Telugu OTT date across accepted listings; conflicting platform dates remain visible in coverage data.','Original language uses Wikidata, the matching TMDB page, an exact cast-corroborated public platform page or an independently confirmed IMDb identity; a publisher dubbing-direction label is the final fallback. Unknown or conflicting originals are excluded.','Film identities evaluate all bounded search candidates before selection using cast, country, year and original-language checks, including exact linked platform evidence. Unmatched or ambiguous titles remain excluded, audited and retried.','A failed source uses its last successful recent snapshot while other sources update. If all release sources fail, publication stops and the previous deployment is preserved.','SV Telugu OTT returned HTTP 403 to automated requests during validation and is not an active source. Combined coverage is not a guarantee of every platform or every Telugu dub.']};
 }
 
 

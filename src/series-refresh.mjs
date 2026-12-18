@@ -1,3 +1,5 @@
+import {attachOfficial,OFFICIAL_SOURCES} from './official-sources.mjs';
+import {normalizedEpisodes} from './release-checks.mjs';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {VERSION,LANGUAGES,normalize,parallelMap,wikiQuery,wikiRecords,releaseDate,newestFirst} from './identity.mjs';
@@ -53,6 +55,9 @@ async function get(url,fetcher){
   if(!r.ok)throw new Error(`Metadata HTTP ${r.status}`);return r;
 }
 function compactMeta(m,checkedAt,today){
+  // A season-only air date can establish availability but cannot create an episode ID.
+  const seasonDates=(m.videos||[]).filter(v=>v&&!v.id&&v.episode==null&&v.number==null&&Number.isInteger(v.season)&&v.released);
+  m={...m,videos:[...normalizedEpisodes(m.id,m.videos),...seasonDates]};
   const seasonLatestDates={};
   for(const v of m.videos||[]){const day=indiaDate(v.released);if(v.season>0&&day&&Date.parse(v.released)<=Date.parse(checkedAt)&&(!seasonLatestDates[v.season]||day>seasonLatestDates[v.season]))seasonLatestDates[v.season]=day;}
   const episodeOne=(m.videos||[]).filter(v=>v.season===1&&v.episode===1&&releaseDate(v.released)&&Date.parse(v.released)<=Date.parse(checkedAt)).map(v=>indiaDate(v.released)).sort()[0];
@@ -109,7 +114,8 @@ export function mergeSeriesListings(items){
 }
 export async function refreshSeries(previous={},options={}){
   const fetcher=options.fetcher||fetch,now=options.now||Date.now(),checkedAt=new Date(now).toISOString(),today=indiaDate(now),progress=options.onProgress||(()=>{});
-  const source=options.source||await discoverSeriesSources(previous,{fetcher,now,onProgress:progress});
+  const base=options.source||await discoverSeriesSources(previous,{fetcher,now,onProgress:progress});
+  const source=attachOfficial(base,options.official,indiaDate(now-365*86400000));
   const counts={},audit=[],warnings=[];
   const reject=(row,reason)=>{counts[reason]=(counts[reason]||0)+1;audit.push({title:row.title,ottReleaseDate:row.ottReleaseDate,season:seriesSeason(row),sourceName:row.sourceName,sourceUrl:row.sourceUrl,reason});};
   let eligible=[];
@@ -135,7 +141,13 @@ export async function refreshSeries(previous={},options={}){
         hits=result.metas.filter(x=>x.type==='series'&&/^tt\d+$/.test(x.id)&&titleScore(title,x.name)>0).slice(0,4).map(x=>({id:x.id,name:x.name}));if(hits.length)break;
       }
       searches[key]={hits,checkedAt};return hits;
-    })());return searchPromises.get(key);
+    })());
+    try{return await searchPromises.get(key);}
+    catch(error){
+      if(!cached?.hits?.length)throw error;
+      warnings.push(title+': using previous series search after '+error.message);
+      return cached.hits.filter(hit=>/^tt\d+$/.test(hit.id)&&titleScore(title,hit.name)>0);
+    }
   }
   async function meta(hit){
     if(metas[hit.id]?.schemaVersion===4&&fresh(metas[hit.id],now,SIX_HOURS))return metas[hit.id];
@@ -150,7 +162,20 @@ export async function refreshSeries(previous={},options={}){
     try{
       const matches=[];let seasonRejected=false;
       for(const hit of await search(row)){
-        const m=await meta(hit);if(m.year&&m.year>row.ottReleaseDate.slice(0,4))continue;
+        let m;
+        try{m=await meta(hit);}
+        catch(error){
+          const last=metas[hit.id];
+          const usable=previous.series?.some(show=>show.id===hit.id)&&last?.id===hit.id&&last.type==='series'&&last.schemaVersion===4
+            &&Array.isArray(last.seasons)&&Array.isArray(last.cast)&&Array.isArray(last.countries);
+          warnings.push(hit.name+' ('+hit.id+'): '+error.message+(usable?' — previous metadata retained':''));
+          if(!usable){
+            if(previous.series?.some(show=>show.id===hit.id)){reject(row,'series_lookup_failed');return null;}
+            continue;
+          }
+          m=last;
+        }
+        if(m.year&&m.year>row.ottReleaseDate.slice(0,4))continue;
         if(m.countries.length&&!m.countries.includes('india'))continue;
         const season=seriesSeason(row);if(season&&!m.seasons.includes(season)){seasonRejected=true;continue;}
         const cast=normalize(row.castText),castMatches=m.cast.filter(x=>normalize(x).length>=4&&cast.includes(normalize(x))).length;
@@ -199,6 +224,6 @@ export async function refreshSeries(previous={},options={}){
   const series=mergeSeriesListings(accepted);
   if(!series.length)throw new Error('No verified series; preserving the last successful series catalog');
   progress(`Verified ${series.length} series and TV shows`);
-  return {version:VERSION,checkedAt,releaseTimeZone:RELEASE_TIME_ZONE,series,providerFactsCache:providerEvidence.cache,sourceName:'OTTReleaseMovies + Trendraja + Sacnilk + 123telugu + 91mobiles series',sourceUrls:SERIES_SOURCES.map(x=>x.url),sourceRowCount:source.rows.length,candidateCount:eligible.length,sourceStatus:source.statuses||[],sourceSnapshots:source.snapshots||{},ninetyOneDetailCache:source.ninetyOneDetailCache||previous.ninetyOneDetailCache||{},datePolicy:SERIES_DATE_POLICY,coverageWindowStart:source.windowStart,coverageHistoryDays:365,acceptedListingCount:accepted.length,duplicatesMerged:accepted.length-series.length,counts,audit,refreshWarnings:warnings,searchCache:searches,metadataCache:metas,identities,originalLanguageCache:originals,limits:['Indian series and TV shows reported with Telugu audio; Telugu originals are excluded, matching the movie catalog scope.','Rolling 365 days of source-listed releases; coverage depends on publishers and verified series identities.','Reported audio applies to listed releases/seasons, not necessarily every episode. Regional availability and actual audio tracks are not inspected.','One entry per IMDb series ID, sorted newest first by the original first-season premiere. Later seasons, Telugu dubbing dates and episode updates do not promote older series. Exact premiere dates use season 1 episode 1 or the series premiere metadata; year-only fallbacks are marked as approximate.','Unmatched titles, unconfirmed seasons, uncertain original languages and conflicting identities remain excluded. An English-original field on a public TMDB page needs publisher or Wikidata corroboration for Indian series; English defaults conflicted with Telugu originals during validation.','91mobiles requires an explicit [Telugu] streaming-offer label; presence on its Telugu category page alone is insufficient. Original-language and India-origin checks remain required. SV Telugu OTT returned HTTP 403 in this browser during validation and contributes no rows.','If all sources fail or no series are verified, the previous series data is preserved.']};
+  return {version:VERSION,checkedAt,releaseTimeZone:RELEASE_TIME_ZONE,series,providerFactsCache:providerEvidence.cache,sourceName:'OTTReleaseMovies + Trendraja + Sacnilk + 123telugu + 91mobiles series',sourceUrls:[...SERIES_SOURCES,...OFFICIAL_SOURCES].map(x=>x.url),sourceRowCount:source.rows.length,candidateCount:eligible.length,sourceStatus:source.statuses||[],sourceSnapshots:source.snapshots||{},ninetyOneDetailCache:source.ninetyOneDetailCache||previous.ninetyOneDetailCache||{},datePolicy:SERIES_DATE_POLICY,coverageWindowStart:source.windowStart,coverageHistoryDays:365,acceptedListingCount:accepted.length,duplicatesMerged:accepted.length-series.length,counts,audit,refreshWarnings:warnings,searchCache:searches,metadataCache:metas,identities,originalLanguageCache:originals,limits:['Indian series and TV shows reported with Telugu audio; Telugu originals are excluded, matching the movie catalog scope.','Rolling 365 days of source-listed releases; coverage depends on publishers and verified series identities.','Reported audio applies to listed releases/seasons, not necessarily every episode. Regional availability and actual audio tracks are not inspected.','One entry per IMDb series ID, sorted newest first by the original first-season premiere. Later seasons, Telugu dubbing dates and episode updates do not promote older series. Exact premiere dates use season 1 episode 1 or the series premiere metadata; year-only fallbacks are marked as approximate.','Unmatched titles, unconfirmed seasons, uncertain original languages and conflicting identities remain excluded. An English-original field on a public TMDB page needs publisher or Wikidata corroboration for Indian series; English defaults conflicted with Telugu originals during validation.','91mobiles requires an explicit [Telugu] streaming-offer label; presence on its Telugu category page alone is insufficient. Original-language and India-origin checks remain required. SV Telugu OTT returned HTTP 403 in this browser during validation and contributes no rows.','If all sources fail or no series are verified, the previous series data is preserved.']};
 }
 
