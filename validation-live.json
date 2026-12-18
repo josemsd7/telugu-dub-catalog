@@ -19,25 +19,22 @@
       "name": "OTTReleaseMovies",
       "url": "https://ottreleasemovies.com/",
       "state": "ok",
-      "checkedAt": "2026-12-17T22:22:22.787Z",
+      "checkedAt": "2026-12-18T00:14:34.659Z",
       "rowCount": 293,
       "rawRowCount": 294,
       "pagesFetched": 1,
       "pagesAvailable": 1,
       "errors": [],
-      "movieCount": 73
+      "movieCount": 74
     },
     {
       "key": "trendraja",
       "name": "Trendraja",
       "url": "https://trendraja.in/telugu-movie-ott-release-dates-2021/",
-      "state": "ok",
+      "state": "cached",
       "checkedAt": "2026-12-17T22:22:22.787Z",
       "rowCount": 252,
-      "rawRowCount": 1183,
-      "pagesFetched": 1,
-      "pagesAvailable": 1,
-      "errors": [],
+      "error": "fetch failed",
       "movieCount": 48
     },
     {
@@ -45,20 +42,20 @@
       "name": "Sacnilk",
       "url": "https://www.sacnilk.com/ott-movie-releases",
       "state": "ok",
-      "checkedAt": "2026-12-17T22:22:22.787Z",
-      "rowCount": 379,
+      "checkedAt": "2026-12-18T00:14:34.659Z",
+      "rowCount": 387,
       "rawRowCount": 420,
       "pagesFetched": 21,
       "pagesAvailable": 28,
       "errors": [],
-      "movieCount": 69
+      "movieCount": 76
     },
     {
       "key": "123telugu",
       "name": "123telugu",
       "url": "https://www.123telugu.com/mnews/latest-telugu-movie-theatrical-and-ott-release-dates-list.html",
       "state": "ok",
-      "checkedAt": "2026-12-17T22:22:22.787Z",
+      "checkedAt": "2026-12-18T00:14:34.659Z",
       "rowCount": 86,
       "rawRowCount": 14,
       "pagesFetched": 1,
@@ -76,21 +73,21 @@
       "movieCount": 0
     }
   ],
-  "acceptedListingCount": 202,
-  "duplicatesMerged": 65,
+  "acceptedListingCount": 210,
+  "duplicatesMerged": 70,
   "releaseDateConflictCount": 3,
-  "verifiedMovieCount": 137,
-  "checkedAt": "2026-12-17T22:22:22.787Z",
+  "verifiedMovieCount": 140,
+  "checkedAt": "2026-12-18T00:14:34.659Z",
   "stale": false,
-  "sourceRowCount": 1010,
-  "candidateCount": 630,
+  "sourceRowCount": 1018,
+  "candidateCount": 639,
   "platformCounts": {
+    "Prime Video": 34,
+    "JioHotstar": 18,
     "Netflix": 39,
-    "ZEE5": 15,
-    "JioHotstar": 17,
-    "SonyLIV": 13,
+    "ZEE5": 16,
+    "SonyLIV": 12,
     "Manorama Max": 5,
-    "Prime Video": 32,
     "Aha": 7,
     "ETV Win": 4,
     "Lionsgate Play": 1,
@@ -100,20 +97,21 @@
   },
   "exclusions": {
     "not_a_movie": 84,
-    "telugu_audio_not_listed": 216,
+    "telugu_audio_not_listed": 215,
     "tentative_or_subtitles_only": 2,
-    "original_telugu": 280,
+    "original_telugu": 285,
     "non_indian_language": 15,
     "missing_ott_date": 4,
     "upcoming": 3,
-    "no_matching_movie_id": 83,
-    "cast_mismatch": 7,
-    "ambiguous_movie_match": 28,
-    "original_language_unconfirmed": 16,
-    "non_indian_film": 62,
+    "no_matching_movie_id": 82,
+    "ambiguous_movie_match": 30,
+    "non_indian_film": 60,
+    "original_language_unconfirmed": 12,
+    "cast_mismatch": 6,
+    "short_title_old_identity_unconfirmed": 1,
     "ambiguous_identity": 3,
     "country_conflict": 2,
-    "indian_origin_unconfirmed": 2,
+    "indian_origin_unconfirmed": 3,
     "identity_conflict": 1
   },
   "limits": [
@@ -129,11 +127,37 @@
     "TMDB 1569956: Unrecognized original language"
   ],
   "lastError": null,
-  "durationSeconds": 54.517,
+  "durationSeconds": 24.065,
   "examples": [
     {
+      "id": "tt41687980",
+      "name": "Appakutty",
+      "year": "2026",
+      "ottReleaseDate": "2026-12-18",
+      "platforms": [
+        "Prime Video"
+      ],
+      "originalLanguage": [
+        "Tamil"
+      ],
+      "originalLanguageEvidence": "TMDB public original-language field"
+    },
+    {
+      "id": "tt41296534",
+      "name": "Melcow Pondicherry",
+      "year": "2026",
+      "ottReleaseDate": "2026-12-18",
+      "platforms": [
+        "JioHotstar"
+      ],
+      "originalLanguage": [
+        "Malayalam"
+      ],
+      "originalLanguageEvidence": "TMDB public original-language field"
+    },
+    {
       "id": "tt34515768",
-      "name": "O.M-Operation Mole",
+      "name": "O.M: Operation Mole",
       "year": "2026",
       "ottReleaseDate": "2026-12-18",
       "platforms": [
@@ -143,19 +167,6 @@
         "Tamil"
       ],
       "originalLanguageEvidence": "TMDB public original-language field"
-    },
-    {
-      "id": "tt3189256",
-      "name": "OM",
-      "year": "1995",
-      "ottReleaseDate": "2026-12-18",
-      "platforms": [
-        "Netflix"
-      ],
-      "originalLanguage": [
-        "Kannada"
-      ],
-      "originalLanguageEvidence": "Wikidata original-language metadata"
     },
     {
       "id": "tt38123579",
@@ -223,6 +234,19 @@
       "originalLanguageEvidence": "TMDB public original-language field"
     },
     {
+      "id": "tt43681681",
+      "name": "Enemy Of The Smuggler",
+      "year": "2026",
+      "ottReleaseDate": "2026-12-04",
+      "platforms": [
+        "Prime Video"
+      ],
+      "originalLanguage": [
+        "Tamil"
+      ],
+      "originalLanguageEvidence": "Wikidata original-language metadata"
+    },
+    {
       "id": "tt32909364",
       "name": "Mookuthi Amman 2 : Mahashakti",
       "year": "2026",
@@ -261,32 +285,6 @@
         "Hindi"
       ],
       "originalLanguageEvidence": "Wikidata original-language metadata"
-    },
-    {
-      "id": "tt35682855",
-      "name": "Anbil Avan",
-      "year": "2026",
-      "ottReleaseDate": "2026-11-20",
-      "platforms": [
-        "SonyLIV"
-      ],
-      "originalLanguage": [
-        "Tamil"
-      ],
-      "originalLanguageEvidence": "TMDB public original-language field"
-    },
-    {
-      "id": "tt39239818",
-      "name": "Haiku",
-      "year": "2026",
-      "ottReleaseDate": "2026-11-20",
-      "platforms": [
-        "Netflix"
-      ],
-      "originalLanguage": [
-        "Tamil"
-      ],
-      "originalLanguageEvidence": "TMDB public original-language field"
     }
   ]
 }
