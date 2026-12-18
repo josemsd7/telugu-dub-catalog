@@ -32,6 +32,15 @@ const titleVariants=value=>{
   const aliases=[...full.matchAll(/\(([^)]+)\)/g)].map(x=>x[1]).filter(x=>!/^re\s*-?\s*release$/i.test(x)&&/[A-Za-z]{3}/.test(x));
   return [...new Set([main,...aliases,full].filter(Boolean))];
 };
+// Expand only an explicitly written initialism, not an arbitrary title prefix.
+const initialism=value=>{
+  const title=cleanTitle(value);
+  const match=title.match(/^([A-Za-z](?:\s*\.\s*[A-Za-z]){1,5}\.?)\s*(?:[-:–—]\s*|\s+)(?=\p{L})/u)
+    ||title.match(/^([A-Z]{2,6})\s*[-:–—]\s*(?=\p{L})/u);
+  return match?titleKey(match[1]):null;
+};
+const identityTitle=row=>row.identityTitle||row.title;
+const shortName=value=>titleKey(value).length<=3||/^[A-Z]{2,6}$/.test(cleanTitle(value));
 export function titleScore(source,title) {
   if(titleVariants(source).some(x=>titleKey(x)===titleKey(title)))return 100;
   if(titleVariants(source).some(x=>phonetic(x)===phonetic(title)))return 90;
@@ -91,6 +100,13 @@ export function assessFilm(row,match,identity,facts) {
     &&row.castEvidenceUrl===row.providerUrl&&row.providerAudioLanguages?.some(x=>x.toLowerCase()==='telugu')
     &&(row.providerCast||[]).filter(name=>[...(meta.cast||[]),...(meta.directors||[])].some(x=>normalize(x)===normalize(name))).length>=2;
   const providerLanguages=providerVerified?(row.providerOriginalLanguages||[]).map(x=>({...LANGUAGE_IDS,telugu:'Q8097'})[x.toLowerCase()]).filter(Boolean):[];
+  // An expanded title borrowed from a different publisher still needs two
+  // independent matching cast/director facts on the chosen movie ID.
+  if(row.providerAliasFromPeer&&!providerVerified)return {reason:'provider_alias_identity_unconfirmed'};
+  // A very short, uncorroborated listing can return an ancient namesake as
+  // its only search result. Allow genuine re-releases if year or cast supports it.
+  if(shortName(row.title)&&meta.year&&Number(row.ottReleaseDate.slice(0,4))-Number(meta.year)>=5
+    &&row.movieYearHint!==meta.year&&match.castMatches===0&&!confirmed)return {reason:'short_title_old_identity_unconfirmed'};
   if(providerLanguages.includes('Q8097'))return {reason:'original_telugu'};
   const providerCountries=providerVerified?(row.providerCountries||[]):[];
   if(identity?.items.length>1)return {reason:'ambiguous_identity'};
@@ -142,13 +158,23 @@ export async function refreshFromOtt(previous={},options={}) {
   eligible=providerEvidence.rows;warnings.push(...providerEvidence.warnings);
   const linked=eligible.filter(r=>r.providerUrl&&r.providerCast?.length>=2&&r.castEvidenceUrl===r.providerUrl);
   eligible=eligible.map(row=>{
-    if(row.providerUrl||row.castText)return row;
-    const peers=linked.filter(p=>titleKey(p.title)===titleKey(row.title)&&p.ottReleaseDate===row.ottReleaseDate
+    if(row.providerUrl)return row;
+    const sameEvent=linked.filter(p=>p.ottReleaseDate===row.ottReleaseDate
       &&p.platforms?.some(v=>row.platforms?.includes(v))
       &&(!p.movieYearHint||!row.movieYearHint||p.movieYearHint===row.movieYearHint));
+    const key=titleKey(row.title);
+    const exact= sameEvent.filter(p=>titleKey(p.title)===key);
+    const aliases=sameEvent.filter(p=>initialism(p.title)===key
+      &&initialism(providerEvidence.cache[p.providerUrl]?.title)===key
+      &&p.providerAudioLanguages?.some(v=>v.toLowerCase()==='telugu'));
+    const peers=[...exact,...aliases];
+    // No propagation across ambiguous provider pages or contradictory cast.
     if(new Set(peers.map(p=>p.providerUrl)).size!==1)return row;
-    const p=peers[0];
-    return {...row,castText:p.providerCast.join(', '),providerUrl:p.providerUrl,castEvidenceUrl:p.castEvidenceUrl,
+    const p=peers[0],isAlias=titleKey(p.title)!==key;
+    if(row.castText&&(!isAlias||!p.providerCast.some(name=>normalize(name).length>=4&&normalize(row.castText).includes(normalize(name)))))return row;
+    return {...row,castText:[row.castText,p.providerCast.join(', ')].filter(Boolean).join(', '),
+      ...(isAlias?{identityTitle:p.title,providerAliasFromPeer:true}:{}),
+      providerUrl:p.providerUrl,castEvidenceUrl:p.castEvidenceUrl,
       providerEvidenceFromPeer:true,providerCast:p.providerCast,providerCountries:p.providerCountries,providerOriginalLanguages:p.providerOriginalLanguages,
       providerAudioLanguages:p.providerAudioLanguages,providerLanguageSourceUrl:p.providerLanguageSourceUrl};
   });
@@ -162,21 +188,21 @@ export async function refreshFromOtt(previous={},options={}) {
   }
   const searchPromises=new Map(),metaPromises=new Map();
   async function search(row) {
-    const key=titleKey(row.title),cached=searchCache[key];
+    const title=identityTitle(row),key=titleKey(title),cached=searchCache[key];
     if(stamp(cached,now,cached?.schemaVersion===2&&cached?.verified&&cached?.hits.length?WEEK:SIX_HOURS)){
-      const hits=cached.hits.filter(x=>titleScore(row.title,x.name)>0).slice(0,SEARCH_LIMIT);
+      const hits=cached.hits.filter(x=>titleScore(identityTitle(row),x.name)>0).slice(0,SEARCH_LIMIT);
       searchCache[key]={...cached,hits};
       if(hits.length||cached.hits.length===0)return hits;
     }
     if(failedSearches.has(key))throw new Error('Cached lookup failure: '+failedSearches.get(key));
     if(!searchPromises.has(key))searchPromises.set(key,(async()=>{
       let hits=[];
-      const queries=titleVariants(row.title).slice(0,2).map(x=>x.includes(':')?x.split(':')[0].trim():x);
+      const queries=titleVariants(title).slice(0,2).map(x=>x.includes(':')?x.split(':')[0].trim():x);
       for(const query of [...new Set(queries)]){
         const url='https://v3-cinemeta.strem.io/catalog/movie/top/search='+encodeURIComponent(query)+'.json';
         const data=await (await response(url,fetcher)).json();
         if(!Array.isArray(data.metas))throw new Error('Invalid movie search response');
-        hits=data.metas.filter(x=>/^tt\d+$/.test(x.id||'')&&(!x.type||x.type==='movie')&&titleScore(row.title,x.name)>0).slice(0,SEARCH_LIMIT).map(m=>({id:m.id,name:String(m.name||''),year:year(m.releaseInfo),poster:safePoster(m.poster)}));
+        hits=data.metas.filter(x=>/^tt\d+$/.test(x.id||'')&&(!x.type||x.type==='movie')&&titleScore(identityTitle(row),x.name)>0).slice(0,SEARCH_LIMIT).map(m=>({id:m.id,name:String(m.name||''),year:year(m.releaseInfo),poster:safePoster(m.poster)}));
         if(hits.length)break;
       }
       searchCache[key]={hits,checkedAt,schemaVersion:2};return hits;
@@ -208,7 +234,7 @@ export async function refreshFromOtt(previous={},options={}) {
       let hits;
       try{hits=await search(row);}catch(error){if(!fallback)throw error;hits=[];}
       if(fallback)hits=[{id:fallback.id,name:fallback.name,year:fallback.year,poster:hits.find(x=>x.id===fallback.id)?.poster},...hits.filter(x=>x.id!==fallback.id)];
-      hits=hits.filter(x=>titleScore(row.title,x.name)>0&&(!row.movieYearHint||!x.year||x.year===row.movieYearHint)&&(!confirmed||x.id===confirmed.id)).slice(0,SEARCH_LIMIT);
+      hits=hits.filter(x=>titleScore(identityTitle(row),x.name)>0&&(!row.movieYearHint||!x.year||x.year===row.movieYearHint)&&(!confirmed||x.id===confirmed.id)).slice(0,SEARCH_LIMIT);
       const matches=[];
       for(const hit of hits){
         let meta=await getMeta(hit);
@@ -219,7 +245,7 @@ export async function refreshFromOtt(previous={},options={}) {
         if(confirmed&&!confirmedIdentity(row,meta))continue;
         if(meta.type!=='movie'||(meta.year&&Number(meta.year)>Number(row.ottReleaseDate.slice(0,4)))||(row.movieYearHint&&meta.year&&row.movieYearHint!==meta.year))continue;
         const castText=normalize(row.castText),castMatches=[...new Set([...(meta.cast||[]),...(meta.directors||[])].map(normalize))].filter(x=>x.length>=4&&castText.includes(x)).length;
-        const score=titleScore(row.title,meta.name);
+        const score=titleScore(identityTitle(row),meta.name);
         if(score===0)continue;
         matches.push({row,meta,titleScore:score,castMatches,score:score+Math.min(castMatches,4)*15});
       }
@@ -275,7 +301,7 @@ export async function refreshFromOtt(previous={},options={}) {
     acceptedListingCount++;
     const languages=assessment.originalLanguages.map(x=>LANGUAGES[x]||'Other');
     const posters=[...new Set([meta.poster,`https://images.metahub.space/poster/small/${meta.id}/img`,originalCache[meta.tmdbId]?.poster].filter(Boolean))];
-    const listing={sourceName:row.sourceName||'OTTReleaseMovies',sourceUrl:row.sourceUrl,title:row.title,ottReleaseDate:row.ottReleaseDate,platforms:row.platforms,providerUrl:row.providerUrl,dateYearInferred:row.dateYearInferred,castEvidenceUrl:row.castEvidenceUrl,providerEvidenceFromPeer:row.providerEvidenceFromPeer};
+    const listing={sourceName:row.sourceName||'OTTReleaseMovies',sourceUrl:row.sourceUrl,title:row.title,ottReleaseDate:row.ottReleaseDate,platforms:row.platforms,providerUrl:row.providerUrl,dateYearInferred:row.dateYearInferred,castEvidenceUrl:row.castEvidenceUrl,providerEvidenceFromPeer:row.providerEvidenceFromPeer,identityTitle:row.identityTitle};
     const old=byId.get(meta.id);
     if(old){
       old.platforms=[...new Set([...old.platforms,...row.platforms])];
@@ -285,7 +311,7 @@ export async function refreshFromOtt(previous={},options={}) {
       if(row.ottReleaseDate<old.ottReleaseDate)old.ottReleaseDate=row.ottReleaseDate;
       continue;
     }
-    byId.set(meta.id,{id:meta.id,type:'movie',name:cleanTitle(row.title),canonicalName:meta.name,poster:posters[0],posterCandidates:posters,releaseInfo:meta.year||undefined,released:meta.released||undefined,genres:languages,
+    byId.set(meta.id,{id:meta.id,type:'movie',name:row.providerAliasFromPeer?meta.name:cleanTitle(row.title),canonicalName:meta.name,poster:posters[0],posterCandidates:posters,releaseInfo:meta.year||undefined,released:meta.released||undefined,genres:languages,
       description:'',releaseListings:[listing],countryEvidence:assessment.countryEvidence,countrySourceUrl:assessment.countrySourceUrl,
       links:[{name:'OTT release source',category:'Source',url:row.sourceUrl},...(assessment.originalSourceUrl?[{name:'Original language',category:'Source',url:assessment.originalSourceUrl}]:[])],ottReleaseDate:row.ottReleaseDate,platforms:row.platforms,sourceTitle:row.title,sourceUrl:row.sourceUrl,originalLanguageIds:assessment.originalLanguages,originalLanguageEvidence:assessment.originalEvidence,originalLanguageSourceUrl:assessment.originalSourceUrl,sourceRank:row.sourceRank});
   }
@@ -305,8 +331,8 @@ export async function refreshFromOtt(previous={},options={}) {
   }
   const movies=newestFirst([...byId.values()]);
   if(!movies.length)throw new Error('No verified films from release source; preserving the last successful catalog');
-  const keep=new Set(ids),searchKeys=new Set(eligible.map(x=>titleKey(x.title)));
-  const verifiedKeys=new Set(movies.flatMap(m=>m.releaseListings.map(l=>titleKey(l.title))));
+  const keep=new Set(ids),searchKeys=new Set(eligible.map(x=>titleKey(identityTitle(x))));
+  const verifiedKeys=new Set(movies.flatMap(m=>m.releaseListings.map(l=>titleKey(identityTitle(l)))));
   for(const key of searchKeys)if(searchCache[key])searchCache[key]={...searchCache[key],verified:verifiedKeys.has(key)};
   return {version:VERSION,checkedAt,releaseTimeZone:RELEASE_TIME_ZONE,movies,candidateCount:eligible.length,sourceRowCount:source.rows.length,sourceName:SOURCE_NAME,sourceUrl:SOURCE_URL,sourceUrls:SOURCES.map(x=>x.url),sortOrder:'source_ott_release_date_desc',datePolicy:'earliest_reported_telugu_ott_date',acceptedListingCount,duplicatesMerged:acceptedListingCount-movies.length,releaseDateConflictCount:movies.filter(x=>x.releaseDateConflicts.length).length,sourceStatus:(source.statuses||[]).map(x=>({...x,movieCount:movies.filter(m=>m.sourceNames.includes(x.name)).length})),sourceSnapshots:source.snapshots||previous.sourceSnapshots||{},coverageWindowStart:source.windowStart||null,coverageHistoryDays:source.historyDays||null,counts,refreshWarnings:warnings,audit,
     sourceProviderFactsCache:providerEvidence.cache,sourceSearchCache:Object.fromEntries(Object.entries(searchCache).filter(([k])=>searchKeys.has(k))),sourceMetadataCache:Object.fromEntries(Object.entries(metaCache).filter(([id])=>keep.has(id))),identities:Object.fromEntries(Object.entries(identities).filter(([id])=>keep.has(id))),sourceOriginalLanguageCache:Object.fromEntries(Object.entries(originalCache).filter(([id])=>needFacts.has(id))),

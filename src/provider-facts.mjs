@@ -31,7 +31,12 @@ export async function enrichProviderRows(rows,previous={},options={}) {
     // adds a subtitle (Akka / Akka: The Protectors). Use this only for cast
     // corroboration on that title-ID-bound page, never for general ID search.
     const mainTitle=facts.title.split(':')[0].trim();
-    if(score(row.title,facts.title)===0&&(!facts.title.includes(':')||score(row.title,mainTitle)!==100))return row;
+    // Some exact linked Movie pages append a parenthetical alternate title:
+    // O.M Operation Mole (Udhiram: The Blood Wood). A colon inside that
+    // suffix must not be mistaken for the main title's subtitle boundary.
+    const movieMainTitle=type==='Movie'?facts.title.replace(/\s*\([^)]*\)\s*$/,'').trim():facts.title;
+    if(score(row.title,facts.title)===0&&score(row.title,movieMainTitle)!==100
+      &&(!facts.title.includes(':')||score(row.title,mainTitle)!==100))return row;
     return {...row,castText:[row.castText,...facts.cast].filter(Boolean).join(', '),castEvidenceUrl:facts.sourceUrl,
       providerCast:facts.cast,providerCountries:facts.countries||[],providerOriginalLanguages:facts.originalLanguages||[],providerAudioLanguages:facts.audioLanguages||[],providerLanguageSourceUrl:facts.sourceUrl};
   }),cache:Object.fromEntries(Object.entries(cache).filter(([url])=>urls.includes(url))),warnings};

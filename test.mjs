@@ -325,3 +325,60 @@ test('same-name films with no identity evidence are not guessed and stronger cas
   assert.deepEqual(result.movies.map(m=>m.id),[meta.id]);assert.equal(result.counts.ambiguous_movie_match,1);assert.equal(result.counts.original_telugu,1);
   assert.equal(result.sourceSearchCache.mystery.verified,false);
 });
+
+test('OM 1995 cannot steal the verified 2026 abbreviated Netflix release, even from a verified stale cache',async()=>{
+  const now=Date.parse('2026-12-18T02:00:00Z'),checkedAt=new Date(now).toISOString();
+  const right='tt34515768',wrong='tt3189256',providerUrl='https://www.netflix.com/in/title/82134625';
+  const recent={...meta,id:right,name:'O.M: Operation Mole',year:'2026',cast:['Dhanush','Mammootty','Sai Pallavi'],directors:['Rajkumar Periasamy'],tmdbId:null,checkedAt};
+  const old={...recent,id:wrong,name:'Om',year:'1995',cast:['Shiva Rajkumar'],directors:['Upendra']};
+  const event={...row,ottReleaseDate:'2026-12-18',title:'OM',languageText:'Telugu',castText:'',sourceName:'Trendraja',sourceUrl:'https://trendraja.in/',sourceRank:0};
+  const published={...event,sourceName:'OTTReleaseMovies',sourceUrl:'https://ottreleasemovies.com/',castText:'Dhanush, Mammootty, Sai Pallavi'};
+  const linked={...event,title:'O.M-Operation Mole',sourceName:'123telugu',sourceUrl:'https://www.123telugu.com/',sourceRank:1,providerUrl,languageText:'Tamil to Telugu'};
+  const previous={sourceMetadataCache:{[right]:recent,[wrong]:old},sourceSearchCache:{
+    om:{hits:[old],checkedAt,schemaVersion:2,verified:true},omoperationmole:{hits:[recent],checkedAt,schemaVersion:2,verified:true}
+  },sourceProviderFactsCache:{[providerUrl]:{title:'O.M Operation Mole (Udhiram: The Blood Wood)',type:'Movie',sourceUrl:providerUrl,cast:recent.cast,audioLanguages:['Telugu','Tamil'],originalLanguages:['Tamil'],schemaVersion:3,checkedAt}},
+  identities:{[right]:{...identity,languages:['Q5885'],tmdbIds:[],checkedAt},[wrong]:{...identity,languages:['Q33673'],tmdbIds:[],checkedAt}}};
+  const fetcher=async url=>{throw Error('Unexpected fetch '+url);};
+  const result=await refresh(previous,{source:{rows:[event,published,linked]},fetcher,now});
+  assert.deepEqual(result.movies.map(m=>m.id),[right]);
+  assert.equal(result.movies[0].name,recent.name);
+  assert.equal(result.acceptedListingCount,3);
+  assert.equal(result.movies[0].releaseListings.filter(l=>l.identityTitle===linked.title).length,2);
+  assert.equal(result.sourceSearchCache.om,undefined);
+  const next=await refresh(result,{source:{rows:[event,published,linked]},fetcher,now:now+1000});
+  assert.deepEqual(next.movies.map(m=>m.id),[right]);
+  assert.equal(next.acceptedListingCount,3);
+
+  // Without a matching provider event the short, old namesake is withheld.
+  const unrelated={...linked,ottReleaseDate:'2026-12-17'};
+  const noAlias=await refresh(previous,{source:{rows:[event,unrelated]},fetcher,now});
+  assert.deepEqual(noAlias.movies.map(m=>m.id),[right]);
+  assert.equal(noAlias.counts.short_title_old_identity_unconfirmed,1);
+
+  // A genuine old film's new digital release is still accepted with a year hint.
+  const oldRelease=await refresh(previous,{source:{rows:[{...event,movieYearHint:'1995'},unrelated]},fetcher,now});
+  assert.deepEqual(new Set(oldRelease.movies.map(m=>m.id)),new Set([right,wrong]));
+  // An explicit conflicting cast must not be overwritten by a peer.
+  const conflicting=await refresh(previous,{source:{rows:[{...event,castText:'Unrelated Person'},linked]},fetcher,now});
+  assert.deepEqual(conflicting.movies.map(m=>m.id),[right]);
+  assert.equal(conflicting.acceptedListingCount,1);
+});
+
+test('abbreviations cannot use a weakly matching provider identity or a different streaming platform',async()=>{
+  const providerUrl='https://www.netflix.com/in/title/12345678',right='tt12340011',other='tt12340012';
+  const target={...meta,id:right,name:'A.B: A Better Story',year:'2026',cast:['Actor One'],tmdbId:null,checkedAt:stamp};
+  const old={...target,id:other,name:'AB',year:'1990',cast:['Actor Three']};
+  const short={...row,title:'AB',languageText:'Telugu',castText:'',sourceName:'Trendraja'};
+  const linked={...short,title:'A.B-A Better Story',providerUrl,languageText:'Tamil to Telugu',sourceName:'123telugu'};
+  const previous={sourceMetadataCache:{[right]:target,[other]:old},sourceSearchCache:{ab:{hits:[old],checkedAt:stamp},ababetterstory:{hits:[target],checkedAt:stamp}},
+    sourceProviderFactsCache:{[providerUrl]:{title:'A.B: A Better Story',type:'Movie',sourceUrl:providerUrl,cast:['Actor One','Actor Two'],audioLanguages:['Telugu'],originalLanguages:['Tamil'],schemaVersion:3,checkedAt:stamp}},
+    identities:{[right]:{...identity,languages:['Q5885'],tmdbIds:[]},[other]:{...identity,languages:['Q5885'],tmdbIds:[]}}};
+  const fetcher=async url=>{throw Error('Unexpected fetch '+url);};
+  const weak=await refresh(previous,{source:{rows:[short,linked]},fetcher,now:Date.parse(stamp)});
+  assert.deepEqual(weak.movies.map(m=>m.id),[right]);
+  assert.equal(weak.acceptedListingCount,1);
+  assert.equal(weak.counts.provider_alias_identity_unconfirmed,1);
+  const mismatch=await refresh(previous,{source:{rows:[{...short,platforms:['Prime Video']},linked]},fetcher,now:Date.parse(stamp)});
+  assert.deepEqual(mismatch.movies.map(m=>m.id),[right]);
+  assert.equal(mismatch.counts.short_title_old_identity_unconfirmed,1);
+});
