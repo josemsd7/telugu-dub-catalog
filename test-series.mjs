@@ -208,7 +208,7 @@ test('91mobiles can update series while other publishers are unavailable',async(
  const card='<div class="pro_item card_box"><h3><a href="/entertainment/example-series-12">Example</a></h3><div class="imdb_box"><p>Hindi | 10 Oct 2026</p></div></div><div id="list-loadmore-btn" data-total-records="1" data-num-records="24"></div>';
  const facts={title:'Example',sourceUrl:url,originalLanguageText:'Hindi',castText:'Actor One',teluguPlatforms:['Netflix'],listedAudioLanguages:['Hindi','Telugu'],episodes:[{season:1,episode:1,releasedDate:'2026-10-10'}],checkedAt:'2026-10-27T00:00:00Z'};
  const result=await discoverSeriesSources({ninetyOneDetailCache:{[url]:facts}},{now:Date.parse(facts.checkedAt),fetcher:async u=>u.includes('list_ajax.php')?Response.json({response:card,total_records:1}):new Response('',{status:503})});
- assert.equal(result.rows.length,1);assert.equal(result.statuses.find(x=>x.key==='91mobiles').state,'ok');assert.equal(result.statuses.find(x=>x.key==='svteluguott').state,'disabled');
+ assert.equal(result.rows.length,1);assert.equal(result.statuses.find(x=>x.key==='91mobiles').state,'ok');assert.equal(result.statuses.find(x=>x.key==='svteluguott-series').state,'unavailable');
 });
 test('91mobiles uses the canonical public page when pagination is unavailable and reports partial coverage',async()=>{
  const {discover91,NINETYONE}=await import('./src/ninetyone.mjs');

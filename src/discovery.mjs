@@ -1,3 +1,4 @@
+import {addWeekly} from './weekly.mjs';
 import {parallelMap,normalize} from './identity.mjs';
 import {indiaDate} from './release-time.mjs';
 
@@ -74,9 +75,8 @@ export async function discoverSources(previous={},options={}) {
   }
   if(!fresh&&!options.allowCachedOnly)throw new Error('All release sources failed; preserving last successful catalog');
   const rows=Object.values(snapshots).flatMap(s=>s.rows);
-  if(!rows.length)throw new Error('Release sources returned no recent rows; preserving last successful catalog');
-  if(!options.sources)statuses.push({key:'svteluguott',name:'SV Telugu OTT',url:'https://svteluguott.in/ott-movies',state:'disabled',rowCount:0,error:'Automated access returned HTTP 403 during validation on 2026-10-23; no verified live adapter is enabled.'});
-  return {freshSourceCount:fresh,rows,sourceRowCount:rows.length,snapshots:compactSnapshots(snapshots),statuses,windowStart,historyDays:365};
+  if(!rows.length&&!options.allowCachedOnly)throw new Error('Release sources returned no recent rows; preserving last successful catalog');
+  const base={freshSourceCount:fresh,rows,sourceRowCount:rows.length,snapshots:compactSnapshots(snapshots),statuses,windowStart,historyDays:365};
+  if(options.sources&&!options.sources.some(x=>x.key==='sacnilk-series'))return base;
+  return addWeekly(base,previous,{now,fetcher,onProgress:options.onProgress,type:options.sources?'series':'movie'});
 }
-
-
