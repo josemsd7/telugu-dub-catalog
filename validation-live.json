@@ -5,7 +5,7 @@
   "sourceUrl": "https://ottreleasemovies.com/",
   "sortOrder": "source_ott_release_date_desc",
   "datePolicy": "earliest_reported_telugu_ott_date",
-  "coverageWindowStart": "2025-12-24",
+  "coverageWindowStart": "2025-12-25",
   "coverageHistoryDays": 365,
   "sourceUrls": [
     "https://ottreleasemovies.com/",
@@ -29,34 +29,34 @@
       "name": "OTTReleaseMovies",
       "url": "https://ottreleasemovies.com/",
       "state": "ok",
-      "checkedAt": "2026-12-24T06:33:19.202Z",
-      "rowCount": 299,
-      "rawRowCount": 300,
+      "checkedAt": "2026-12-24T19:05:55.728Z",
+      "rowCount": 302,
+      "rawRowCount": 303,
       "pagesFetched": 1,
       "pagesAvailable": 1,
       "errors": [],
-      "movieCount": 72
+      "movieCount": 76
     },
     {
       "key": "trendraja",
       "name": "Trendraja",
       "url": "https://trendraja.in/telugu-movie-ott-release-dates-2021/",
       "state": "ok",
-      "checkedAt": "2026-12-24T06:33:19.202Z",
-      "rowCount": 248,
-      "rawRowCount": 1187,
+      "checkedAt": "2026-12-24T19:05:55.728Z",
+      "rowCount": 249,
+      "rawRowCount": 1188,
       "pagesFetched": 1,
       "pagesAvailable": 1,
       "errors": [],
-      "movieCount": 49
+      "movieCount": 50
     },
     {
       "key": "sacnilk",
       "name": "Sacnilk",
       "url": "https://www.sacnilk.com/ott-movie-releases",
       "state": "ok",
-      "checkedAt": "2026-12-24T06:33:19.202Z",
-      "rowCount": 389,
+      "checkedAt": "2026-12-24T19:05:55.728Z",
+      "rowCount": 386,
       "rawRowCount": 420,
       "pagesFetched": 21,
       "pagesAvailable": 28,
@@ -68,9 +68,9 @@
       "name": "123telugu",
       "url": "https://www.123telugu.com/mnews/latest-telugu-movie-theatrical-and-ott-release-dates-list.html",
       "state": "ok",
-      "checkedAt": "2026-12-24T06:33:19.202Z",
-      "rowCount": 95,
-      "rawRowCount": 21,
+      "checkedAt": "2026-12-24T19:05:55.728Z",
+      "rowCount": 96,
+      "rawRowCount": 9,
       "pagesFetched": 1,
       "pagesAvailable": 1,
       "errors": [],
@@ -80,8 +80,8 @@
       "key": "otthits",
       "name": "OTT Hits",
       "url": "https://otthits.com/",
-      "checkedAt": "2026-12-24T06:33:19.202Z",
-      "attemptedAt": "2026-12-24T06:33:19.202Z",
+      "checkedAt": "2026-12-24T19:05:55.728Z",
+      "attemptedAt": "2026-12-24T19:05:55.728Z",
       "state": "ok",
       "pagesFetched": 1,
       "rowCount": 26,
@@ -91,8 +91,8 @@
       "key": "cinebuds",
       "name": "Cinebuds",
       "url": "https://cinebuds.com/telugu-movies-digital-release-dates/",
-      "checkedAt": "2026-12-24T06:33:19.202Z",
-      "attemptedAt": "2026-12-24T06:33:19.202Z",
+      "checkedAt": "2026-12-24T19:05:55.728Z",
+      "attemptedAt": "2026-12-24T19:05:55.728Z",
       "state": "ok",
       "pagesFetched": 1,
       "rowCount": 12,
@@ -102,8 +102,8 @@
       "key": "tollywooddesk",
       "name": "Tollywood Desk",
       "url": "https://tollywooddesk.com/ott/telugu-dubbed/",
-      "checkedAt": "2026-12-24T06:33:19.202Z",
-      "attemptedAt": "2026-12-24T06:33:19.202Z",
+      "checkedAt": "2026-12-24T19:05:55.728Z",
+      "attemptedAt": "2026-12-24T19:05:55.728Z",
       "state": "ok",
       "pagesFetched": 1,
       "rowCount": 32,
@@ -126,9 +126,9 @@
       "name": "ZEE5 official",
       "url": "https://www.zee5.com/web-series/lang/telugu",
       "state": "ok",
-      "checkedAt": "2026-12-24T06:33:02.343Z",
-      "attemptedAt": "2026-12-24T06:33:02.343Z",
-      "rowCount": 469,
+      "checkedAt": "2026-12-24T19:05:37.478Z",
+      "attemptedAt": "2026-12-24T19:05:37.478Z",
+      "rowCount": 470,
       "pagesFetched": 3,
       "errors": [],
       "coverage": "Only metadata visible in public server-rendered pages; full platform libraries are not guaranteed.",
@@ -139,17 +139,15 @@
       "name": "Aha official",
       "url": "https://www.aha.video/",
       "state": "partial",
-      "checkedAt": "2026-12-24T06:33:02.343Z",
-      "attemptedAt": "2026-12-24T06:33:02.343Z",
+      "checkedAt": "2026-12-24T19:05:37.478Z",
+      "attemptedAt": "2026-12-24T19:05:37.478Z",
       "rowCount": 11,
-      "pagesFetched": 2,
+      "pagesFetched": 3,
       "errors": [
-        "https://www.aha.video/: fetch failed",
-        "Kurangu Pedal: Aha Telugu language evidence missing\n",
-        "35 Chinna Vishayam Illa: Aha Telugu language evidence missing\n",
-        "Shot Boot Three: Aha Telugu language evidence missing\n",
-        "7 Star Boys: Aha Telugu language evidence missing\n",
-        "Sachin: A Billion Dreams: Aha Telugu language evidence missing\n",
+        "I Am Kathalan: Aha Telugu language evidence missing\n",
+        "Missing Meghana: Aha Telugu language evidence missing\n",
+        "Modern Missamma: Aha Telugu language evidence missing\n",
+        "Crazy Kalyanam: Aha Telugu language evidence missing\n",
         "Deewana: Aha Telugu language evidence missing\n",
         "Hushar Pittalu: Aha Telugu language evidence missing\n",
         "Sweety Naughty Crazy: Aha Telugu language evidence missing\n",
@@ -160,6 +158,11 @@
         "Unstoppable: Aha detail identity is missing or ambiguous\n",
         "Telugu Indian Idol: Aha detail identity is missing or ambiguous\n",
         "SARKAAR: Aha detail identity is missing or ambiguous\n",
+        "Kurangu Pedal: Aha Telugu language evidence missing\n",
+        "35 Chinna Vishayam Illa: Aha Telugu language evidence missing\n",
+        "Shot Boot Three: Aha Telugu language evidence missing\n",
+        "7 Star Boys: Aha Telugu language evidence missing\n",
+        "Sachin: A Billion Dreams: Aha Telugu language evidence missing\n",
         "Maha Ganesha: Aha detail identity is missing or ambiguous\n",
         "Samatha Kumbh 2024: Aha detail identity is missing or ambiguous\n"
       ],
@@ -171,21 +174,27 @@
       "name": "Netflix official",
       "url": "https://www.netflix.com/in/browse/genre/81404071",
       "state": "partial",
-      "checkedAt": "2026-12-24T06:33:02.344Z",
-      "attemptedAt": "2026-12-24T06:33:02.344Z",
+      "checkedAt": "2026-12-24T19:05:37.479Z",
+      "attemptedAt": "2026-12-24T19:05:37.479Z",
       "rowCount": 248,
-      "discoveredCardCount": 1042,
+      "discoveredCardCount": 1080,
       "pagesFetched": 3,
       "detailLimit": 120,
-      "detailPagesDue": 13,
-      "detailPagesScheduled": 13,
+      "detailPagesDue": 20,
+      "detailPagesScheduled": 20,
       "errors": [
-        "Insidious: Out of the Further: Netflix public Audio section does not list Telugu",
         "Pehla Pyaar Doosri Baar: Netflix public Audio section does not list Telugu",
+        "Goat: Netflix public Audio section does not list Telugu",
+        "Insidious: Out of the Further: Netflix public Audio section does not list Telugu",
         "Insidious: Chapter 3: Netflix public Audio section does not list Telugu",
-        "Insidious: Chapter 2: Netflix public Audio section does not list Telugu",
         "Insidious: Netflix public Audio section does not list Telugu",
-        "Udta Teer: Netflix public Audio section does not list Telugu"
+        "Udta Teer: Netflix public Audio section does not list Telugu",
+        "Virupaksha (Tamil): Netflix public Audio section does not list Telugu",
+        "Varalaru Mukkiyam: Netflix public Audio section does not list Telugu",
+        "Kurup (Hindi): Netflix public Audio section does not list Telugu",
+        "DSP (Hindi): Netflix public Audio section does not list Telugu",
+        "Shakini Dakini (Tamil): Netflix public Audio section does not list Telugu",
+        "Maha Samudram (Tamil): Netflix public Audio section does not list Telugu"
       ],
       "coverage": "Public title pages and sitemaps only. Film years, sitemap modification dates, license dates and generic trailer upload dates are not treated as OTT release dates. Fresh cached records do not consume the new-page scan budget. Complete platform coverage is not guaranteed.",
       "movieCount": 0
@@ -195,17 +204,17 @@
       "name": "Prime Video official",
       "url": "https://www.primevideo.com/search?phrase=Telugu",
       "state": "partial",
-      "checkedAt": "2026-12-24T06:33:02.344Z",
-      "attemptedAt": "2026-12-24T06:33:02.344Z",
+      "checkedAt": "2026-12-24T19:05:37.479Z",
+      "attemptedAt": "2026-12-24T19:05:37.479Z",
       "rowCount": 34,
-      "discoveredCardCount": 119,
+      "discoveredCardCount": 121,
       "pagesFetched": 2,
       "detailLimit": 45,
-      "detailPagesDue": 6,
-      "detailPagesScheduled": 6,
+      "detailPagesDue": 5,
+      "detailPagesScheduled": 5,
       "errors": [
-        "Spider-Man: Across The Spider-Verse: Prime public audio tracks do not list Telugu",
         "Shelter: Prime public audio tracks do not list Telugu",
+        "Spider-Man: Across The Spider-Verse: Prime public audio tracks do not list Telugu",
         "Lee Cronin's The Mummy: Prime public audio tracks do not list Telugu",
         "The Strangers: Chapter 3: Prime public audio tracks do not list Telugu"
       ],
@@ -217,9 +226,9 @@
       "name": "SonyLIV official",
       "url": "https://www.sonyliv.com/",
       "state": "ok",
-      "checkedAt": "2026-12-24T06:33:02.344Z",
-      "attemptedAt": "2026-12-24T06:33:02.344Z",
-      "rowCount": 48,
+      "checkedAt": "2026-12-24T19:05:37.479Z",
+      "attemptedAt": "2026-12-24T19:05:37.479Z",
+      "rowCount": 49,
       "discoveredCardCount": 0,
       "pagesFetched": 3,
       "detailLimit": 0,
@@ -234,9 +243,9 @@
       "name": "ETV Win official",
       "url": "https://www.etvwin.com/sitemap.xml",
       "state": "partial",
-      "checkedAt": "2026-12-24T06:33:02.344Z",
-      "attemptedAt": "2026-12-24T06:33:02.344Z",
-      "rowCount": 494,
+      "checkedAt": "2026-12-24T19:05:37.479Z",
+      "attemptedAt": "2026-12-24T19:05:37.479Z",
+      "rowCount": 495,
       "discoveredCardCount": 683,
       "pagesFetched": 2,
       "detailLimit": 120,
@@ -244,14 +253,13 @@
       "detailPagesScheduled": 120,
       "errors": [
         "Public detail scan capped at 120 of 190 new/expired titles this refresh; fresh cached records are reused and remaining titles are scanned on later refreshes.",
-        "me we: ETV Win public title schema missing or ambiguous",
         "second marriage: ETV Win public title schema missing or ambiguous",
         "venky 75: ETV Win public title schema missing or ambiguous",
-        "ustaad: ETV Win public title schema missing or ambiguous",
-        "newton's 3rd law: ETV Win public title schema missing or ambiguous",
         "akshaya pátra: ETV Win public title schema missing or ambiguous",
-        "u & i: ETV Win public title schema missing or ambiguous",
+        "newton's 3rd law: ETV Win public title schema missing or ambiguous",
         "soul trip: ETV Win public title schema missing or ambiguous",
+        "ustaad: ETV Win public title schema missing or ambiguous",
+        "u & i: ETV Win public title schema missing or ambiguous",
         "sasimadhanam: ETV Win public title schema missing or ambiguous",
         "sammelanam: ETV Win public title schema missing or ambiguous",
         "righto lefto: ETV Win public title schema missing or ambiguous",
@@ -269,15 +277,15 @@
         "maya the bee   the honey games: ETV Win public title schema missing or ambiguous",
         "100 % wolf: HTTP 400",
         "premadesam yuvarani: ETV Win public title schema missing or ambiguous",
-        "padutha theeyaga: ETV Win public title schema missing or ambiguous",
         "tholi  valapu: ETV Win public title schema missing or ambiguous",
-        "aananda lahari: ETV Win public title schema missing or ambiguous",
+        "padutha theeyaga: ETV Win public title schema missing or ambiguous",
+        "simhadri: ETV Win public title schema missing or ambiguous",
         "sandya ragam: ETV Win public title schema missing or ambiguous",
         "etv telangana ghantaravam: ETV Win public title schema missing or ambiguous",
         "ooru peru bhairavakona: ETV Win public title schema missing or ambiguous",
+        "aananda lahari: ETV Win public title schema missing or ambiguous",
         "s. saraswathi: ETV Win public title schema missing or ambiguous",
         "nawabs cafe( a story of chaiwala): ETV Win public title schema missing or ambiguous",
-        "simhadri: ETV Win public title schema missing or ambiguous",
         "ittymaani  made in china: ETV Win public title schema missing or ambiguous",
         "23  iravai moodu: ETV Win public title schema missing or ambiguous",
         "sirimalle puvvu: ETV Win public title schema missing or ambiguous",
@@ -285,20 +293,20 @@
         "sharma & ambani: ETV Win public title schema missing or ambiguous",
         "ramoji excellence awards: ETV Win public title schema missing or ambiguous",
         "police story |  case 1 night owls: ETV Win public title schema missing or ambiguous",
-        "merupu kalalu: ETV Win public title schema missing or ambiguous",
         "etv vinayaka chavithi events: ETV Win public title schema missing or ambiguous",
+        "merupu kalalu: ETV Win public title schema missing or ambiguous",
         "etv sankranthi events: ETV Win public title schema missing or ambiguous",
         "etv new year events: ETV Win public title schema missing or ambiguous",
         "etv diwali events: ETV Win public title schema missing or ambiguous",
-        "history in shorts: ETV Win public title schema missing or ambiguous",
         "jaanaki parinayam: ETV Win public title schema missing or ambiguous",
+        "history in shorts: ETV Win public title schema missing or ambiguous",
         "falak hai fatafat: ETV Win public title schema missing or ambiguous",
         "veyi subhamulu kalugu neeku: ETV Win public title schema missing or ambiguous",
         "vasundhara: ETV Win public title schema missing or ambiguous",
         "rangula ratnam: ETV Win public title schema missing or ambiguous",
         "kodalla training center: ETV Win public title schema missing or ambiguous",
-        "etv news: ETV Win public title schema missing or ambiguous",
         "andaala rakshasi: ETV Win public title schema missing or ambiguous",
+        "etv news: ETV Win public title schema missing or ambiguous",
         "ammoru: ETV Win public title schema missing or ambiguous",
         "aliveni animuthyam: ETV Win public title schema missing or ambiguous",
         "aaro pranam: ETV Win public title schema missing or ambiguous",
@@ -372,18 +380,20 @@
       "key": "sun-official",
       "name": "Sun NXT official",
       "url": "https://www.sunnxt.com/sitemap.xml",
-      "state": "partial",
+      "state": "cached",
       "checkedAt": "2026-12-24T06:33:02.344Z",
-      "attemptedAt": "2026-12-24T06:33:02.344Z",
+      "attemptedAt": "2026-12-24T19:05:37.479Z",
       "rowCount": 384,
       "discoveredCardCount": 0,
-      "pagesFetched": 2,
+      "pagesFetched": 0,
       "detailLimit": 100,
       "detailPagesDue": 0,
       "detailPagesScheduled": 0,
       "errors": [
         "https://www.sunnxt.com/sitemap/movies.xml: HTTP 403",
-        "https://www.sunnxt.com/sitemap/tvshows.xml: HTTP 403"
+        "https://www.sunnxt.com/sitemap/tvshows.xml: HTTP 403",
+        "https://blog.sunnxt.com/feed/: HTTP 503",
+        "https://blog.sunnxt.com/category/movies/: HTTP 503"
       ],
       "coverage": "Public title pages and sitemaps only. Film years, sitemap modification dates, license dates and generic trailer upload dates are not treated as OTT release dates. Fresh cached records do not consume the new-page scan budget. Complete platform coverage is not guaranteed.",
       "movieCount": 1
@@ -394,7 +404,7 @@
       "url": "https://www.hotstar.com/in",
       "state": "unavailable",
       "checkedAt": null,
-      "attemptedAt": "2026-12-24T06:33:02.344Z",
+      "attemptedAt": "2026-12-24T19:05:37.479Z",
       "rowCount": 0,
       "discoveredCardCount": 0,
       "pagesFetched": 1,
@@ -408,36 +418,36 @@
       "movieCount": 0
     }
   ],
-  "acceptedListingCount": 247,
-  "duplicatesMerged": 107,
+  "acceptedListingCount": 252,
+  "duplicatesMerged": 108,
   "releaseDateConflictCount": 3,
-  "verifiedMovieCount": 140,
-  "checkedAt": "2026-12-24T06:33:19.202Z",
+  "verifiedMovieCount": 144,
+  "checkedAt": "2026-12-24T19:05:55.728Z",
   "stale": false,
-  "sourceRowCount": 1130,
-  "candidateCount": 713,
+  "sourceRowCount": 1132,
+  "candidateCount": 721,
   "platformCounts": {
+    "Netflix": 44,
+    "ZEE5": 17,
+    "Sun NXT": 9,
     "Prime Video": 33,
     "JioHotstar": 19,
-    "Netflix": 42,
-    "ZEE5": 16,
     "SonyLIV": 12,
     "Manorama Max": 4,
     "Aha": 8,
     "ETV Win": 4,
     "Lionsgate Play": 1,
-    "Sun NXT": 8,
     "JioCinema": 1
   },
   "exclusions": {
-    "upcoming": 14,
-    "not_a_movie": 93,
-    "telugu_audio_not_listed": 213,
+    "not_a_movie": 94,
+    "telugu_audio_not_listed": 210,
     "tentative_or_subtitles_only": 2,
-    "original_telugu": 329,
+    "original_telugu": 335,
     "non_indian_language": 15,
-    "missing_ott_date": 2,
-    "no_matching_movie_id": 88,
+    "missing_ott_date": 3,
+    "upcoming": 5,
+    "no_matching_movie_id": 89,
     "ambiguous_movie_match": 24,
     "older_film_relisted_as_new": 7,
     "non_indian_film": 63,
@@ -463,8 +473,60 @@
     "TMDB 1569956: Unrecognized original language"
   ],
   "lastError": null,
-  "durationSeconds": 48.58,
+  "durationSeconds": 43.392,
   "examples": [
+    {
+      "id": "tt39139918",
+      "name": "Cosmic Samson",
+      "year": "2026",
+      "ottReleaseDate": "2026-12-25",
+      "platforms": [
+        "Netflix"
+      ],
+      "originalLanguage": [
+        "Malayalam"
+      ],
+      "originalLanguageEvidence": "TMDB public original-language field"
+    },
+    {
+      "id": "tt28666886",
+      "name": "Vrushakarma",
+      "year": "2026",
+      "ottReleaseDate": "2026-12-25",
+      "platforms": [
+        "ZEE5"
+      ],
+      "originalLanguage": [
+        "Hindi"
+      ],
+      "originalLanguageEvidence": "TMDB public original-language field"
+    },
+    {
+      "id": "tt44090225",
+      "name": "Hail Mary",
+      "year": "2026",
+      "ottReleaseDate": "2026-12-24",
+      "platforms": [
+        "Netflix"
+      ],
+      "originalLanguage": [
+        "Malayalam"
+      ],
+      "originalLanguageEvidence": "Wikidata original-language metadata"
+    },
+    {
+      "id": "tt32915949",
+      "name": "Udumbanchola Vision: Rise of a Fox",
+      "year": "2026",
+      "ottReleaseDate": "2026-12-24",
+      "platforms": [
+        "Sun NXT"
+      ],
+      "originalLanguage": [
+        "Malayalam"
+      ],
+      "originalLanguageEvidence": "TMDB public original-language field"
+    },
     {
       "id": "tt41687980",
       "name": "Appakutty",
@@ -566,58 +628,6 @@
       ],
       "originalLanguage": [
         "Malayalam"
-      ],
-      "originalLanguageEvidence": "Wikidata original-language metadata"
-    },
-    {
-      "id": "tt40855841",
-      "name": "Nayyi Navelli",
-      "year": "2026",
-      "ottReleaseDate": "2026-12-11",
-      "platforms": [
-        "Prime Video"
-      ],
-      "originalLanguage": [
-        "Hindi"
-      ],
-      "originalLanguageEvidence": "TMDB public original-language field"
-    },
-    {
-      "id": "tt43681681",
-      "name": "Enemy Of The Smuggler",
-      "year": "2026",
-      "ottReleaseDate": "2026-12-04",
-      "platforms": [
-        "Prime Video"
-      ],
-      "originalLanguage": [
-        "Tamil"
-      ],
-      "originalLanguageEvidence": "Wikidata original-language metadata"
-    },
-    {
-      "id": "tt32909364",
-      "name": "Mookuthi Amman 2",
-      "year": "2026",
-      "ottReleaseDate": "2026-12-04",
-      "platforms": [
-        "JioHotstar"
-      ],
-      "originalLanguage": [
-        "Tamil"
-      ],
-      "originalLanguageEvidence": "TMDB public original-language field"
-    },
-    {
-      "id": "tt38192494",
-      "name": "Scene",
-      "year": "2026",
-      "ottReleaseDate": "2026-12-04",
-      "platforms": [
-        "Netflix"
-      ],
-      "originalLanguage": [
-        "Tamil"
       ],
       "originalLanguageEvidence": "Wikidata original-language metadata"
     }
