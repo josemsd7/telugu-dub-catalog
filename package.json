@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test test.mjs test-series.mjs test-123telugu.mjs test-release-time.mjs test-meta.mjs test-release-checks.mjs test-weekly.mjs",
+    "test": "node --test test.mjs test-series.mjs test-123telugu.mjs test-release-time.mjs test-meta.mjs test-release-checks.mjs test-weekly.mjs test-language.mjs",
     "verify": "node verify.mjs",
     "export": "node export.mjs",
     "posters": "node posters.mjs",

@@ -1,4 +1,5 @@
 import {attachOfficial,OFFICIAL_SOURCES} from './official-sources.mjs';
+import {languageDecisions} from './original-language.mjs';
 import {releaseCheck,correctYear,conflictingEdition} from './release-checks.mjs';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -296,6 +297,8 @@ export async function refreshFromOtt(previous={},options={}) {
     finally{checkedOriginalCount++;if(checkedOriginalCount%25===0)options.onProgress?.(`Original-language checks ${checkedOriginalCount}/${needFacts.size}`);}
   });
   options.onProgress?.(`Checked original-language fallback for ${needFacts.size} Indian films`);
+  const evidence=[...source.rows,...(options.official?.rows||[]),...(options.languageCards?.rows||[])];
+  const decisions=languageDecisions(candidateGroups,evidence,identities,originalCache);
   const byId=new Map();let acceptedListingCount=0;
   for(const group of candidateGroups){
     const row=group[0].row;
@@ -309,6 +312,10 @@ export async function refreshFromOtt(previous={},options={}) {
     if(!valid.length){record(row,top[0].assessment.reason);continue;}
     if((maxCast===0&&row.castText&&plausible.length>1)||top.length>1&&(maxCast===0||valid.length!==1)){record(row,'ambiguous_movie_match');continue;}
     const {meta,assessment}=valid[0];
+    // Reject the entire matched identity, including availability-only listings.
+    // Do this after ranking so a weaker namesake cannot replace it.
+    const decision=decisions.get(meta.id);
+    if(decision){record(row,decision.reason||'original_telugu');continue;}
     acceptedListingCount++;
     const languages=assessment.originalLanguages.map(x=>LANGUAGES[x]||'Other');
     const posters=[...new Set([meta.poster,`https://images.metahub.space/poster/small/${meta.id}/img`,originalCache[meta.tmdbId]?.poster].filter(Boolean))];

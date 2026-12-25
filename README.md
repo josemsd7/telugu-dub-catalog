@@ -2,6 +2,10 @@
 
 A free catalog-only Stremio add-on for Indian films reported as available with Telugu audio, excluding Telugu originals. It combines release listings from **OTTReleaseMovies, Trendraja, Sacnilk and 123telugu** and refreshes automatically every six hours. A second, separate catalog now covers Indian series and TV shows listed with Telugu audio, with the same exclusion of Telugu originals.
 
+## Conflicting movie languages
+
+Both catalogs compare 123telugu's direct Telugu label with a 91mobiles Telugu movie card for the same title, date and platform. An override of a conflicting TMDB field requires a matching IMDb movie, year and two cast members. General Telugu audio listings do not count. An unresolved conflict with a matching direct-language listing is held out of both catalogs. The reviewed Fight Maha entry uses its certification record and Times of India listing with the exact ETV Win cast because Cinemeta lacks cast data. The original TMDB facts remain in the cache and resolved conflicts appear in Originals coverage. Existing release, identity, provider and Wikidata checks still apply.
+
 ## Install
 
 Open https://josemsd7.github.io/telugu-dub-catalog/ and click **Install in Stremio**. Existing installations keep the same catalog ID and manifest URL:
