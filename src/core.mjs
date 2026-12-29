@@ -3,6 +3,7 @@ import {VERSION,normalize,newestFirst} from './identity.mjs';
 import {seriesCatalog,seriesStatus,SERIES_ID} from './series-core.mjs';
 import {metadataResources,titleMeta,fetchTitleMeta} from './title-meta.mjs';
 import {cachedSynopsis} from './synopsis.mjs';
+import {cachedImdbRatingFields} from './imdb-rating.mjs';
 export {VERSION,LANGUAGES,normalize,jsonFetch,parallelMap,wikiQuery,wikiRecords,releaseDate,newestFirst} from './identity.mjs';
 export {refreshFromOtt as refresh} from './source-refresh.mjs';
 const MAX_AGE=6*60*60*1000;
@@ -17,7 +18,7 @@ export function catalog(data,extra='',details={}) {
   const rawSkip=params.get('skip')||'0';if(!/^\d{1,6}$/.test(rawSkip))throw new Error('Invalid skip');
   const skip=Number(rawSkip),search=normalize((params.get('search')||'').slice(0,200)),genre=params.get('genre');
   const items=newestFirst(data.movies||[]).filter(x=>x.type==='movie'&&(!search||normalize(x.name).includes(search))&&(!genre||x.genres.includes(genre)));
-  const metas=items.slice(skip,skip+100).map(({originalLanguageIds,originalLanguageEvidence,originalLanguageSourceUrl,sourceCatalog,wikidata,sourceRank,identityCheckedAt,posterCandidates,ottReleaseDate,platforms,sourceTitle,sourceUrl,canonicalName,sourceNames,releaseListings,releaseDateConflicts,countryEvidence,countrySourceUrl,...meta})=>({...meta,description:cachedSynopsis({...meta,ottReleaseDate,platforms},details)}));
+  const metas=items.slice(skip,skip+100).map(({originalLanguageIds,originalLanguageEvidence,originalLanguageSourceUrl,sourceCatalog,wikidata,sourceRank,identityCheckedAt,posterCandidates,ottReleaseDate,platforms,sourceTitle,sourceUrl,canonicalName,sourceNames,releaseListings,releaseDateConflicts,countryEvidence,countrySourceUrl,imdbRating,...meta})=>({...meta,description:cachedSynopsis({...meta,ottReleaseDate,platforms},details),...cachedImdbRatingFields(meta,details)}));
   return {metas,cacheMaxAge:600,staleRevalidate:3600};
 }
 

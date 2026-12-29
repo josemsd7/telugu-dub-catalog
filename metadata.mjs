@@ -10,7 +10,7 @@ export async function refreshTitleMetadata(items,previous={},options={}) {
     try{
       if(old&&now-Date.parse(old.checkedAt)<ttl){titleMeta(item,old.meta);entries[key]=old;return;}
       let raw;
-      for(let attempt=0;attempt<2;attempt++)try{raw=await fetchTitleMeta(item,options.fetcher);break;}catch(error){if(attempt)throw error;}
+      for(let attempt=0;attempt<2;attempt++)try{raw=await fetchTitleMeta(item,options.fetcher,old?.meta);break;}catch(error){if(attempt)throw error;}
       entries[key]={checkedAt:new Date(now).toISOString(),meta:raw};
     }catch(error){
       if(old){try{titleMeta(item,old.meta);entries[key]=old;warnings.push(`${key}: using previous details (${error.message})`);return;}catch{}}

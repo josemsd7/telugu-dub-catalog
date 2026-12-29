@@ -1,6 +1,7 @@
 import {normalizedEpisodes} from './release-checks.mjs';
 import {confirmedMetadataForItem} from './confirmed-films.mjs';
 import {synopsisForItem} from './synopsis.mjs';
+import {imdbRatingFields} from './imdb-rating.mjs';
 const safeUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:undefined;}catch{return undefined;}};
 
 export function metadataResources(items) {
@@ -18,7 +19,8 @@ export function titleMeta(item,raw) {
     genres:Array.isArray(raw.genres)?raw.genres.filter(x=>typeof x==='string'):item.genres||[],
     links:item.links||[]};
   for(const key of ['background','logo']){const url=safeUrl(raw[key]);if(url)meta[key]=url;}
-  for(const key of ['runtime','country','imdbRating'])if(raw[key]!=null)meta[key]=String(raw[key]);
+  for(const key of ['runtime','country'])if(raw[key]!=null)meta[key]=String(raw[key]);
+  Object.assign(meta,imdbRatingFields(item,raw));
   if(raw.released&&(item.type!=='movie'||!item.releaseInfo||String(raw.released).startsWith(item.releaseInfo))&&Number.isFinite(Date.parse(raw.released)))meta.released=new Date(raw.released).toISOString();
   for(const key of ['cast','director','writer']){
     const values=Array.isArray(raw[key])?raw[key]:raw[key]?[raw[key]]:[];
@@ -37,7 +39,7 @@ export function titleMeta(item,raw) {
   return meta;
 }
 
-export async function fetchTitleMeta(item,fetcher=fetch) {
+export async function fetchTitleMeta(item,fetcher=fetch,previous) {
   const fallback=item.type==='movie'?confirmedMetadataForItem(item):null;
   try {
   const response=await fetcher(`https://v3-cinemeta.strem.io/meta/${item.type}/${item.id}.json`,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(25000)});
@@ -46,6 +48,6 @@ export async function fetchTitleMeta(item,fetcher=fetch) {
   titleMeta(item,raw); // Validate identity and series episodes before caching.
   if(fallback&&(!raw.cast?.some(name=>fallback.cast.includes(name))||String(raw.releaseInfo||raw.year||'').slice(0,4)!==fallback.releaseInfo))return fallback;
   return raw;
-  }catch(error){if(fallback)return fallback;throw error;}
+  }catch(error){if(fallback)return {...fallback,...imdbRatingFields(item,previous)};throw error;}
 }
 
