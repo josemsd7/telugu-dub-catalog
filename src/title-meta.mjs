@@ -1,5 +1,6 @@
 import {normalizedEpisodes} from './release-checks.mjs';
 import {confirmedMetadataForItem} from './confirmed-films.mjs';
+import {synopsisForItem} from './synopsis.mjs';
 const safeUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:undefined;}catch{return undefined;}};
 
 export function metadataResources(items) {
@@ -12,7 +13,7 @@ export function metadataResources(items) {
 export function titleMeta(item,raw) {
   if(raw?.id!==item.id||raw?.type!==item.type)throw Error('Title metadata identity mismatch');
   const meta={id:item.id,type:item.type,name:item.name,poster:safeUrl(item.poster||raw.poster),posterShape:'poster',
-    description:[raw.description,item.description].filter(x=>typeof x==='string'&&x.trim()).join('\n\n'),
+    description:synopsisForItem(item,raw),
     releaseInfo:String((item.type==='movie'&&item.releaseInfo)||raw.releaseInfo||raw.year||item.releaseInfo||''),
     genres:Array.isArray(raw.genres)?raw.genres.filter(x=>typeof x==='string'):item.genres||[],
     links:item.links||[]};
