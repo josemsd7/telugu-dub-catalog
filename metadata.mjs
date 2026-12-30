@@ -2,6 +2,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {parallelMap} from './src/identity.mjs';
 import {fetchTitleMeta,titleMeta} from './src/title-meta.mjs';
+import {exactSynopsis} from './src/synopsis.mjs';
 
 export async function refreshTitleMetadata(items,previous={},options={}) {
   const now=options.now||Date.now(),entries={},warnings=[],errors=[];
@@ -11,6 +12,9 @@ export async function refreshTitleMetadata(items,previous={},options={}) {
       if(old&&now-Date.parse(old.checkedAt)<ttl){titleMeta(item,old.meta);entries[key]=old;return;}
       let raw;
       for(let attempt=0;attempt<2;attempt++)try{raw=await fetchTitleMeta(item,options.fetcher,old?.meta);break;}catch(error){if(attempt)throw error;}
+      const previousPlot=exactSynopsis(item,old?.meta);
+      // A successful fetch with a temporarily blank plot must not discard good exact-ID text.
+      if(previousPlot&&!exactSynopsis(item,raw)&&raw.id===item.id&&raw.type===item.type&&(!raw.imdb_id||raw.imdb_id===item.id))raw={...raw,description:previousPlot};
       entries[key]={checkedAt:new Date(now).toISOString(),meta:raw};
     }catch(error){
       if(old){try{titleMeta(item,old.meta);entries[key]=old;warnings.push(`${key}: using previous details (${error.message})`);return;}catch{}}
