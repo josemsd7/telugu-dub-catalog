@@ -151,3 +151,37 @@ test('ratings retain verified prior cache on temporary failure but use fresh val
  const sceneFailed=await refreshTitleMetadata([scene],prior,{now,fetcher:async()=>new Response('',{status:503})});
  assert.equal(sceneFailed.entries['movie/tt38192494'].meta.imdbRating,'7.1');
 });
+
+
+// Each reviewed record must survive the presentation path used by Stremio/Nuvio.
+import {REVIEWED_PLOTS} from './src/reviewed-plots.mjs';
+import {synopsisForItem,reviewedSynopsis} from './src/synopsis.mjs';
+
+test('reviewed synopsis fallback is scoped to exact accepted ID, type, title and catalog year; valid upstream plots win',()=>{
+  assert.equal(REVIEWED_PLOTS.length,15);
+  assert.equal(new Set(REVIEWED_PLOTS.map(r=>r.type+'/'+r.id)).size,15);
+  for(const row of REVIEWED_PLOTS){
+    assert.match(row.id,/^tt\d+$/);
+    assert.match(row.sourceUrl,/^https:\/\//);
+    assert.ok(row.cast.length>=2);
+    for(const year of row.catalogYears){
+      const item={id:row.id,type:row.type,name:row.title,releaseInfo:year,ottReleaseDate:'2026-10-23',platforms:['Netflix']};
+      const raw={id:row.id,type:row.type,description:'  '};
+      assert.equal(reviewedSynopsis(item),row.synopsis);
+      assert.equal(synopsisForItem(item,raw),row.synopsis);
+      assert.equal(titleMeta(item,raw).description,row.synopsis);
+      assert.equal(catalog({movies:[item]}).metas[0].description,row.synopsis);
+      assert.equal(synopsisForItem(item,{...raw,description:'Current exact-ID plot'}),'Current exact-ID plot');
+      assert.equal(synopsisForItem(item,{...raw,imdb_id:'tt99999',description:'Wrong film'}),row.synopsis);
+      for(const mismatch of [{id:'tt99999'},{type:'series'},{name:'Other film'},{releaseInfo:'1968'}])assert.equal(reviewedSynopsis({...item,...mismatch}),'');
+    }
+  }
+});
+
+test('a later blank exact-ID upstream description retains the prior verified plot',async()=>{
+  const now=Date.parse(checkedAt)+8*86400000;
+  const result=await refreshTitleMetadata([movie],cache,{now,fetcher:async()=>Response.json({meta:{...rawMovie,description:''}})});
+  assert.equal(result.entries['movie/'+movie.id].meta.description,rawMovie.description);
+  const fresh=await refreshTitleMetadata([movie],cache,{now,fetcher:async()=>Response.json({meta:{...rawMovie,description:'A fresh exact plot'}})});
+  assert.equal(fresh.entries['movie/'+movie.id].meta.description,'A fresh exact plot');
+});
